@@ -9,6 +9,10 @@
 # One qualified name per line. A trailing '*' matches the rest of the name, which covers
 # the template instantiations of the ll::math value types.
 #
+# An entry that matches nothing is reported at the end of the merge: it is a claim about a
+# class that is no longer there. Only add a line with a reason like the ones below, and
+# delete one once its class stops appearing.
+#
 # ll::math are LeviLamina's own headers: the game ABI depends on their size matching the
 # carrier's, so clang's layout of them is the real one.
 ll::math::*

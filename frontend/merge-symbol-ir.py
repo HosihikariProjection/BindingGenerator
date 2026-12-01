@@ -345,17 +345,24 @@ def main():
                 if line.strip() and not line.strip().startswith("#")
             ]
 
+    # Which entries actually fired. A trust entry that never matches is a claim about a class
+    # that is no longer there, and nothing else in the pipeline would notice: `allow_listed`
+    # only ever runs for declarations that exist.
+    used_trust_entries = set()
+
     def allow_listed(declaration_id):
         name = (
             declaration_id[len("bedrock:") :]
             if declaration_id.startswith("bedrock:")
             else declaration_id
         )
-        for entry in trusted_names:
+        for index, entry in enumerate(trusted_names):
             if entry.endswith("*"):
                 if name.startswith(entry[:-1]):
+                    used_trust_entries.add(index)
                     return True
             elif name == entry:
+                used_trust_entries.add(index)
                 return True
         return False
 
@@ -903,6 +910,17 @@ def main():
         f"no annotated header to check={unverified_layouts}"
     )
     print(f"class sizes applied: {applied_class_sizes}")
+
+    unused_trust = [
+        entry
+        for index, entry in enumerate(trusted_names)
+        if index not in used_trust_entries
+    ]
+    if unused_trust:
+        print(
+            f"layout trust entries that matched nothing: {len(unused_trust)} "
+            f"({', '.join(unused_trust)})"
+        )
 
 
 if __name__ == "__main__":
