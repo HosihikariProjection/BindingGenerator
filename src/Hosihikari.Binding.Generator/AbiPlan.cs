@@ -728,6 +728,47 @@ internal sealed class AbiPlan
                 StringComparer.Ordinal
             );
 
+        // `ParamStorageType` is an `Optional<variant<...>>` whose typed readers are member
+        // templates, so they never appear in the IR and a caller is left holding an untyped
+        // variant address. Synthesise one plain member per useful index; the emitter calls the
+        // template under the member's own name (see ParamStorageIndices). They are inline
+        // because the template body is in the header.
+        if (
+            records
+                .OfType<DeclarationRecord>()
+                .FirstOrDefault(declaration =>
+                    declaration.QualifiedName == "ll::command::ParamStorageType"
+                ) is { } paramStorage
+        )
+        {
+            if (!membersByDeclaration.TryGetValue(paramStorage.Id, out var storageMembers))
+            {
+                storageMembers = [];
+                membersByDeclaration[paramStorage.Id] = storageMembers;
+            }
+
+            foreach (var (memberName, _, memberType) in ParamStorageIndices)
+            {
+                storageMembers.Add(
+                    new MemberRecord
+                    {
+                        Id = $"synthetic:{paramStorage.Id}:{memberName}",
+                        DeclarationId = paramStorage.Id,
+                        Kind = "method",
+                        Name = memberName,
+                        Access = "public",
+                        Inline = true,
+                        Signature = new SignatureInfo
+                        {
+                            Canonical = $"{paramStorage.QualifiedName}::{memberName}",
+                            ReturnType = memberType,
+                            Const = true,
+                        },
+                    }
+                );
+            }
+        }
+
         var symbolDestroyableDeclarationIds = symbolDispatch
             ? membersByDeclaration
                 .Where(pair =>
@@ -776,6 +817,42 @@ internal sealed class AbiPlan
                 StringComparer.Ordinal
             );
         var syntheticMembers = new Dictionary<string, List<MemberRecord>>(StringComparer.Ordinal);
+        // `ParamStorageType` is an `Optional<variant<...>>` whose typed readers are member
+        // templates, so they never appear in the IR and a caller is left holding an untyped
+        // variant address. Synthesise one plain member per useful index; the emitter calls the
+        // template under the member's own name (see ParamStorageIndices). They are inline
+        // because the template body is in the header.
+        if (
+            records
+                .OfType<DeclarationRecord>()
+                .FirstOrDefault(declaration =>
+                    declaration.QualifiedName == "ll::command::ParamStorageType"
+                ) is { } storageDeclaration
+        )
+        {
+            var storageMembers = new List<MemberRecord>();
+            syntheticMembers[storageDeclaration.Id] = storageMembers;
+            foreach (var (memberName, _, memberType) in ParamStorageIndices)
+            {
+                storageMembers.Add(
+                    new MemberRecord
+                    {
+                        Id = $"synthetic:{storageDeclaration.Id}:{memberName}",
+                        DeclarationId = storageDeclaration.Id,
+                        Kind = "method",
+                        Name = memberName,
+                        Access = "public",
+                        Inline = true,
+                        Signature = new SignatureInfo
+                        {
+                            Canonical = $"{storageDeclaration.QualifiedName}::{memberName}",
+                            ReturnType = memberType,
+                            Const = true,
+                        },
+                    }
+                );
+            }
+        }
         var symbolByValueReturns = new Dictionary<string, DeclarationRecord>(
             StringComparer.Ordinal
         );
@@ -1783,8 +1860,19 @@ internal sealed class AbiPlan
                 )
             )
             {
+                    Console.Error.WriteLine($"[d9] iter {declarationMembers.Count} names={string.Join(",", declarationMembers.Select(m => m.Name))}");
                 string? reason = null;
                 string? callAs = null;
+                if (declaration.QualifiedName == "ll::command::ParamStorageType")
+                {
+                    foreach (var (memberName, index, _) in ParamStorageIndices)
+                    {
+                        if (memberName == method.Name)
+                        {
+                            callAs = $"get<{index}>";
+                        }
+                    }
+                }
                 if (HasUnavailableAnnotation(method))
                 {
                     reason = UnavailableMemberReason;
@@ -1817,7 +1905,7 @@ internal sealed class AbiPlan
                     {
                         reason = "the member has no symbol or vtable slot in the IR";
                     }
-                    else if (method.Pure && !(method.Virtual && method.VTableIndex is not null))
+                    else if (method.Pure && !method.Virtual)
                     {
                         // A pure declaration has no implementation symbol, but a vtable slot
                         // dispatches through the object's override.
@@ -1834,8 +1922,11 @@ internal sealed class AbiPlan
                         || (
                             virtualDispatch ? method.Inline || method.Virtual
                             : linkCarrier ? HasExportedSymbol(declaration, method)
+                            // A pure declaration has no symbol to export; the object's
+                            // override is reached through its vtable slot.
                             : method.Inline
                         )
+                        || (method.Pure && method.Virtual)
                     )
                 )
                 {
@@ -1843,7 +1934,7 @@ internal sealed class AbiPlan
                         ? "the member requires linking against the carrier"
                         : "the member is not exported by the carrier";
                 }
-                else if (!virtualDispatch && method.Pure)
+                else if (!virtualDispatch && method.Pure && !method.Virtual)
                 {
                     reason = "the member is pure virtual";
                 }
@@ -3526,6 +3617,19 @@ internal sealed class AbiPlan
     /// carrier must not apply it. `Actor` and friends only collide by name; Endstone's library
     /// exports members LeviLamina does not.
     /// </summary>
+    /// <summary>
+    /// The synthesised readers on <c>ll::command::ParamStorageType</c>: member name, the
+    /// variant index it reads, and the type behind that index. The names are plain because a
+    /// C# caller gets nothing from `get&lt;N&gt;`; the shim spells the template.
+    /// </summary>
+    internal static readonly (string Member, int Index, string Type)[] ParamStorageIndices =
+    [
+        ("get_int", 0, "int"),
+        ("get_bool", 1, "bool"),
+        ("get_float", 2, "float"),
+        ("get_string", 4, "std::basic_string<char>"),
+    ];
+
     private static bool IsThisCarrier(string? surface) =>
         string.Equals(surface, "levilamina", StringComparison.Ordinal);
 

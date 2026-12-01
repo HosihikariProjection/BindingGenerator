@@ -23,6 +23,7 @@
 # A new carrier commit invalidates it 閳?relink and rebuild the list rather than editing.
 absent	__declspec(dllimport) public: __cdecl ActorAnimationControllerPtr::~ActorAnimationControllerPtr(void)
 absent	__declspec(dllimport) public: __cdecl ActorSkeletalAnimationPtr::~ActorSkeletalAnimationPtr(void)
+absent	__declspec(dllimport) public: __cdecl CommandOutputParameter::CommandOutputParameter(char const *)
 absent	__declspec(dllimport) public: bool __cdecl Actor::_applyPendingPropertyChanges(void)
 absent	__declspec(dllimport) public: bool __cdecl Actor::_isDeathLootAllowed(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::canBeginOrContinueClimbingLadder(void) const
@@ -78,14 +79,20 @@ absent	__declspec(dllimport) public: int __cdecl Actor::getStrength(void) const
 absent	__declspec(dllimport) public: int __cdecl Player::getItemCooldownLeft(class HashedString const &) const
 absent	__declspec(dllimport) public: int __cdecl Player::getMaxItemCooldownLeft(void) const
 absent	__declspec(dllimport) public: static class Actor * __cdecl Actor::tryGetFromEntity(class StrictEntityContext const &, class EntityRegistry &, bool)
+absent	__declspec(dllimport) public: static class NetworkIdentifier & __cdecl CommandOrigin::sUnknownSource(void)
+absent	__declspec(dllimport) public: static class std::optional<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>> __cdecl CommandOutput::_mDataGetter(class CommandOutput const &)
 absent	__declspec(dllimport) public: static class std::optional<enum SharedTypes::Legacy::LevelSoundEvent> __cdecl Player::getCustomHurtSound(class Mob const &, enum SharedTypes::Legacy::ActorDamageCause)
+absent	__declspec(dllimport) public: static class std::unique_ptr<class CommandOrigin, struct std::default_delete<class CommandOrigin>> __cdecl CommandOrigin::fromCommandOriginData(struct CommandOriginData const &, class Bedrock::NonOwnerPointer<class ILevel> const &, class NetworkIdentifier const &, enum SubClientId)
 absent	__declspec(dllimport) public: static class std::vector<class BlockPos, class std::allocator<class BlockPos>> __cdecl Actor::getBlocksCurrentlyStandingOn(class AABB const &, class IConstBlockSource const &, float, class optional_ref<class GetCollisionShapeInterface const>)
 absent	__declspec(dllimport) public: static void ** __cdecl AnimationScriptsDescription::$vftable(void)
+absent	__declspec(dllimport) public: static void ** __cdecl CommandOrigin::$vftable(void)
+absent	__declspec(dllimport) public: static void __cdecl CommandOutput::_mDataSetter(class
 absent	__declspec(dllimport) public: struct ActorDefinitionIdentifier const & __cdecl Actor::getActor
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActor
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActorBuiltInComponents(void)
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
+absent	__declspec(dllimport) public: void * __cdecl CommandOutputParameter::$ctor(char const *)
 absent	__declspec(dllimport) public: void * __cdecl Player::$ctor
 absent	__declspec(dllimport) public: void * __cdecl Player::$ctor(class ILevel &, class PacketSender &, enum GameType, bool, class NetworkIdentifier const &, enum SubClientId, class mce::UUID, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, enum PlayerAuthenticationType, struct PlayerAuthenticationInfo const &, class EntityContext &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::$dtor
@@ -132,6 +139,7 @@ absent	__declspec(dllimport) public: void __cdecl Actor::updateInsideBlock(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateInvisibilityStatus(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateWaterState(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::wobble(void)
+absent	__declspec(dllimport) public: void __cdecl CommandOutput::addToResultList(class std:
 absent	__declspec(dllimport) public: void __cdecl CommonResourceDefinitionMap::mergeActorAnimateScriptArray(class
 absent	__declspec(dllimport) public: void __cdecl Player::$displayClientMessage(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::optional<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>)
 absent	__declspec(dllimport) public: void __cdecl Player::$dtor
