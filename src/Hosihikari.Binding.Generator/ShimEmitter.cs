@@ -1692,6 +1692,7 @@ internal static partial class ShimEmitter
         IrManifest manifest
     )
     {
+
         var returnType = AbiPlan.CppType(function.ReturnKind);
         for (var index = 0; index < function.Parameters.Count; index++)
         {
@@ -2101,6 +2102,10 @@ internal static partial class ShimEmitter
                         ? $"{memberCall}.assign({string.Join(", ", BuildNativeArguments(function))})"
                         : $"{memberCall} = std::basic_string<char>({string.Join(", ", BuildNativeArguments(function))})"
                     : $"{memberCall}({string.Join(", ", BuildNativeArguments(function))})";
+                if (function.BodyOverride is { } overrideBody)
+                {
+                    call = overrideBody.Replace("{self}", SelfCast(function), StringComparison.Ordinal);
+                }
                 if (function.TemplateCopyConstruction)
                 {
                     foreach (

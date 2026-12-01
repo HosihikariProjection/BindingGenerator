@@ -45,6 +45,7 @@ absent	__declspec(dllimport) public: bool __cdecl Actor::isUseNewTradeScreen(voi
 absent	__declspec(dllimport) public: bool __cdecl Actor::isWorldBuilder(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::pullInEntity(class Actor &)
 absent	__declspec(dllimport) public: bool __cdecl Actor::shouldOrphan(class BlockSource &)
+absent	__declspec(dllimport) public: bool __cdecl CommandOutputMessage::operator==(class CommandOutputMessage const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::_isChunkSourceLoaded(class Vec3 const &, class BlockSource const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::_validateSpawnPositionAvailability(class Vec3 const &, class BlockSource *, class Vec3 const *const) const
 absent	__declspec(dllimport) public: bool __cdecl Player::canStackInOffhand(class ItemStack const &) const
@@ -468,3 +469,4 @@ spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setOffhandSlo
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setPlayerGameType(enum GameType)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$slotChanged(class IContainerManager &, class Container &, int, class ItemStack const &, class ItemStack const &, bool)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$stopSleepInBed(bool, bool)
+absent	__declspec(dllimport) public: void __cdecl CommandOutput::addMessage(class std::basic_string_view<char, struct std::char_traits<char>>, class std::vector<class CommandOutputParameter, class std::allocator<class CommandOutputParameter>> const &, enum CommandOutputMessageType)

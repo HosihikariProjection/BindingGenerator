@@ -314,6 +314,15 @@ internal sealed class AbiFunction
     /// the vtable, so the shim calls that spelling and lets dispatch do the rest.
     /// </summary>
     public string? CallAsMemberName { get; set; }
+
+    /// <summary>
+    /// Replaces the call the shim would make. For a member that links through the runtime
+    /// import library but has no matching export in the shipped runtime, the header body is
+    /// the only route: it names public fields and inline constructors and takes no symbol.
+    /// Placeholders: <c>{self}</c> for the receiver expression, and the parameter names the
+    /// emitter already chose.
+    /// </summary>
+    public string? BodyOverride { get; set; }
     public string CSharpMemberName { get; set; } = "";
     public AbiKind ReturnKind { get; init; }
     public string NativeReturnType { get; init; } = "";
@@ -2075,6 +2084,24 @@ internal sealed class AbiPlan
                 if (callAs is not null)
                 {
                     function.CallAsMemberName = callAs;
+                }
+
+                // `CommandOutput::success` and `addMessage` resolve against the runtime import
+                // library at link time but have no matching export in the shipped runtime, so
+                // the call delay-loads and dies. The header body only touches public fields and
+                // an inline constructor, so write it out instead of calling the symbol.
+                if (
+                    declaration.QualifiedName == "CommandOutput"
+                    && method.Name is "success" or "error"
+                )
+                {
+                    var kind = method.Name == "success" ? "Success" : "Error";
+                    var bump = method.Name == "success" ? "hs_out->mSuccessCount++;" : "";
+                    function.BodyOverride =
+                        "([&]{ auto* hs_out = {self}; "
+                        + $"hs_out->mMessages.emplace_back(CommandOutputMessageType::{kind}, std::string(msgId_data, msgId_size)); "
+                        + bump
+                        + " }())";
                 }
 
                 functions.Add(function);
