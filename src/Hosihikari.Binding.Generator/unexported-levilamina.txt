@@ -14,20 +14,18 @@
 #
 # Only surfaces that reach `mc` are affected: the checkpoint surface is `ll/api`, whose
 # members are all LLAPI/LLNDAPI and resolve, so this list currently matches nothing there.
-# A new carrier commit invalidates it — relink and rebuild the list rather than editing.
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$add(class ItemStack &)
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$canAddPassenger(class Actor &) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBeAffectedByArrow(class MobEffectInstance const &) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBeAffected(unsigned int) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBePulledIntoVehicle(void) const
+# A new carrier commit invalidates it 鈥?relink and rebuild the list rather than editing.
+absent	__declspec(dllimport) public: __cdecl ActorAnimationControllerPtr::~ActorAnimationControllerPtr(void)
+absent	__declspec(dllimport) public: __cdecl ActorSkeletalAnimationPtr::~ActorSkeletalAnimationPtr(void)
 absent	__declspec(dllimport) public: bool __cdecl Actor::$canAddPassenger(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::$isDamageBlocked(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::$isInvulnerableTo(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::$isValidTarget(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::$startRiding(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::$swing(enum Actor
-absent	__declspec(dllimport) public: bool __cdecl Actor::addTag(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: bool __cdecl Actor::_applyPendingPropertyChanges(void)
+absent	__declspec(dllimport) public: bool __cdecl Actor::_isDeathLootAllowed(void) const
+absent	__declspec(dllimport) public: bool __cdecl Actor::addTag(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: bool __cdecl Actor::canAttack(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Actor::canAttack(class Actor const &) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::canBeginOrContinueClimbingLadder(void) const
@@ -62,7 +60,6 @@ absent	__declspec(dllimport) public: bool __cdecl Actor::isAdventure(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isAngry(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isBaby(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isCreative(void) const
-absent	__declspec(dllimport) public: bool __cdecl Actor::_isDeathLootAllowed(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isDoorOpener(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isImmersedInWater(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isInClouds(void) const
@@ -73,8 +70,8 @@ absent	__declspec(dllimport) public: bool __cdecl Actor::isInsidePortal(void) co
 absent	__declspec(dllimport) public: bool __cdecl Actor::isInSnow(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isInThunderstorm(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isInvertedHealAndHarm(void) const
-absent	__declspec(dllimport) public: bool __cdecl Actor::isInWaterOrRain(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isInWater(void) const
+absent	__declspec(dllimport) public: bool __cdecl Actor::isInWaterOrRain(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isJumping(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isLayingDown(void) const
 absent	__declspec(dllimport) public: bool __cdecl Actor::isLeashed(void) const
@@ -111,6 +108,8 @@ absent	__declspec(dllimport) public: bool __cdecl Player::$isActorRelevant(class
 absent	__declspec(dllimport) public: bool __cdecl Player::$isDamageBlocked(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Player::$isInvulnerableTo(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Player::$startRiding(class Actor
+absent	__declspec(dllimport) public: bool __cdecl Player::_isChunkSourceLoaded(class Vec3 const &, class BlockSource const &) const
+absent	__declspec(dllimport) public: bool __cdecl Player::_validateSpawnPositionAvailability(class Vec3 const &, class BlockSource *, class Vec3 const *const) const
 absent	__declspec(dllimport) public: bool __cdecl Player::canJump(void)
 absent	__declspec(dllimport) public: bool __cdecl Player::canOpenContainerScreen(void)
 absent	__declspec(dllimport) public: bool __cdecl Player::canStackInOffhand(class ItemStack const &) const
@@ -121,7 +120,6 @@ absent	__declspec(dllimport) public: bool __cdecl Player::checkNeedAutoJump(floa
 absent	__declspec(dllimport) public: bool __cdecl Player::checkSpawnBlock(class BlockSource const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::equippedArmorItemCanBeMoved(class ItemStack const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::hasResource(class ItemDescriptor const &)
-absent	__declspec(dllimport) public: bool __cdecl Player::_isChunkSourceLoaded(class Vec3 const &, class BlockSource const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::isEditorPlayer(void) const
 absent	__declspec(dllimport) public: bool __cdecl Player::isEquipmentHidden(void) const
 absent	__declspec(dllimport) public: bool __cdecl Player::isFlying(void) const
@@ -131,14 +129,11 @@ absent	__declspec(dllimport) public: bool __cdecl Player::setSpawnBlockRespawnPo
 absent	__declspec(dllimport) public: bool __cdecl Player::take(class Actor
 absent	__declspec(dllimport) public: bool __cdecl Player::take(class Actor &, int, int)
 absent	__declspec(dllimport) public: bool __cdecl Player::tryStartGliding(void)
-absent	__declspec(dllimport) public: bool __cdecl Player::_validateSpawnPositionAvailability(class Vec3 const &, class BlockSource *, class Vec3 const *const) const
 absent	__declspec(dllimport) public: bool __cdecl ServerPlayer::$isActorRelevant(class Actor
 absent	__declspec(dllimport) public: bool __cdecl ServerPlayer::$isValidTarget(class Actor
 absent	__declspec(dllimport) public: bool __cdecl ServerPlayer::$swing(enum Actor
 absent	__declspec(dllimport) public: bool __cdecl ServerPlayer::isInPickRangeOf(class BlockPos const &) const
 absent	__declspec(dllimport) public: bool __cdecl ServerPlayer::selectItem(class ItemStack const &)
-absent	__declspec(dllimport) public: __cdecl ActorAnimationControllerPtr::~ActorAnimationControllerPtr(void)
-absent	__declspec(dllimport) public: __cdecl ActorSkeletalAnimationPtr::~ActorSkeletalAnimationPtr(void)
 absent	__declspec(dllimport) public: char const * __cdecl AnimationScriptsDescription::$getJsonName(void)
 absent	__declspec(dllimport) public: class AABB __cdecl Player::getPickupArea(void) const
 absent	__declspec(dllimport) public: class Actor * __cdecl Actor::getFirstPassenger(void) const
@@ -219,6 +214,7 @@ absent	__declspec(dllimport) public: static bool __cdecl Actor::isInLiquid(enum 
 absent	__declspec(dllimport) public: static bool __cdecl Actor::isInLiquid(enum SharedTypes::v1_26_20::MaterialType, class IConstBlockSource const &, class AABB const &, class std::vector<class AABB, class std::allocator<class AABB>> const &)
 absent	__declspec(dllimport) public: static bool __cdecl Player::checkNeedAutoJump(class IConstBlockSource const &, struct AABBShapeComponent const &, struct ActorRotationComponent const &, float, struct StateVector
 absent	__declspec(dllimport) public: static bool __cdecl Player::checkNeedAutoJump(class IConstBlockSource const &, struct AABBShapeComponent const &, struct ActorRotationComponent const &, float, struct StateVectorComponent const &, class optional_ref<class GetCollisionShapeInterface const>, float, float)
+absent	__declspec(dllimport) public: static class Actor * __cdecl Actor::tryGetFromEntity(class StackRefResult<class EntityContext>, bool)
 absent	__declspec(dllimport) public: static class Actor * __cdecl Actor::tryGetFromEntity(class StrictEntityContext const &, class EntityRegistry &, bool)
 absent	__declspec(dllimport) public: static class Attribute const & __cdecl Player::EXHAUSTION(void)
 absent	__declspec(dllimport) public: static class Attribute const & __cdecl Player::EXPERIENCE(void)
@@ -238,12 +234,14 @@ absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActorBuiltInComponents(void)
 absent	__declspec(dllimport) public: struct DimensionType __cdecl Player::getExpectedSpawnDimensionId(void) const
 absent	__declspec(dllimport) public: unsigned __int64 __cdecl Actor::getLevelTimeStamp(void) const
-absent	__declspec(dllimport) public: void __cdecl Actor::$addPassenger(class Actor
-absent	__declspec(dllimport) public: void __cdecl Actor::$blockedByShield(class ActorDamageSource const &, class Actor
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ActorDefinitionGroup *, struct Actor
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ILevel &, class EntityContext &)
+absent	__declspec(dllimport) public: void * __cdecl Player::$ctor
+absent	__declspec(dllimport) public: void * __cdecl Player::$ctor(class ILevel &, class PacketSender &, enum GameType, bool, class NetworkIdentifier const &, enum SubClientId, class mce::UUID, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, enum PlayerAuthenticationType, struct PlayerAuthenticationInfo const &, class EntityContext &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
+absent	__declspec(dllimport) public: void __cdecl Actor::$addPassenger(class Actor
+absent	__declspec(dllimport) public: void __cdecl Actor::$blockedByShield(class ActorDamageSource const &, class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$die(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$dtor
 absent	__declspec(dllimport) public: void __cdecl Actor::$dtor(void)
@@ -253,14 +251,27 @@ absent	__declspec(dllimport) public: void __cdecl Actor::$initializeComponents(e
 absent	__declspec(dllimport) public: void __cdecl Actor::$onPush(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$performRangedAttack(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$reloadComponents(enum Actor
-absent	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcodedClient(enum Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcoded(enum Actor
+absent	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcodedClient(enum Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$resetUserPos(enum Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$setOwner(struct Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$setTarget(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::$teleportTo(class Vec3 const &, bool, int, int, bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::_addActor
 absent	__declspec(dllimport) public: void __cdecl Actor::_addActorNonBuiltInComponents(void)
+absent	__declspec(dllimport) public: void __cdecl Actor::_initializeMaxAutoStep(float)
+absent	__declspec(dllimport) public: void __cdecl Actor::_notifyMobEffectsOnHurt(class Actor
+absent	__declspec(dllimport) public: void __cdecl Actor::_notifyMobEffectsOnHurt(class ActorDamageSource const &, float)
+absent	__declspec(dllimport) public: void __cdecl Actor::_refreshAABB(void)
+absent	__declspec(dllimport) public: void __cdecl Actor::_sendDirtyActor
+absent	__declspec(dllimport) public: void __cdecl Actor::_sendDirtyActorData(void)
+absent	__declspec(dllimport) public: void __cdecl Actor::_setActorTypeId(enum Actor
+absent	__declspec(dllimport) public: void __cdecl Actor::_setActorTypeId(enum ActorType)
+absent	__declspec(dllimport) public: void __cdecl Actor::_setDimensionTransitionComponent(struct DimensionType, struct DimensionType, int)
+absent	__declspec(dllimport) public: void __cdecl Actor::_setHandContainerItem(class ItemStack const &, enum HandSlot)
+absent	__declspec(dllimport) public: void __cdecl Actor::_setPos(class Vec3 const &)
+absent	__declspec(dllimport) public: void __cdecl Actor::_setupServerAnimationComponent(void)
+absent	__declspec(dllimport) public: void __cdecl Actor::_updateComposition(bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::addEffect(class MobEffectInstance const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::applyOnBornPropertyChanges(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::burn(int, bool)
@@ -272,15 +283,14 @@ absent	__declspec(dllimport) public: void __cdecl Actor::consumeItem(class ItemA
 absent	__declspec(dllimport) public: void __cdecl Actor::deregisterTagsFromLevelCache(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::dropTowards(class ItemStack const &, class Vec3)
 absent	__declspec(dllimport) public: void __cdecl Actor::equip(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-absent	__declspec(dllimport) public: void __cdecl Actor::equipFromEquipmentDefinition(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::equip(struct EquipmentTable const &)
+absent	__declspec(dllimport) public: void __cdecl Actor::equipFromEquipmentDefinition(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::exitVehicle(bool, bool, bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::handleFallDamage(float, float, class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::handleFallDamage(float, float, class ActorDamageSource)
 absent	__declspec(dllimport) public: void __cdecl Actor::handleLeftoverFallDamage(float, class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::handleLeftoverFallDamage(float, class ActorDamageSource)
 absent	__declspec(dllimport) public: void __cdecl Actor::heal(int)
-absent	__declspec(dllimport) public: void __cdecl Actor::_initializeMaxAutoStep(float)
 absent	__declspec(dllimport) public: void __cdecl Actor::initParams(class RenderParams &)
 absent	__declspec(dllimport) public: void __cdecl Actor::killed(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::killed(class Actor &)
@@ -290,8 +300,6 @@ absent	__declspec(dllimport) public: void __cdecl Actor::migrateUniqueID(struct 
 absent	__declspec(dllimport) public: void __cdecl Actor::migrateUniqueID(struct ActorUniqueID)
 absent	__declspec(dllimport) public: void __cdecl Actor::move(class Vec3 const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::moveTo(class Vec3 const &, class Vec2 const &)
-absent	__declspec(dllimport) public: void __cdecl Actor::_notifyMobEffectsOnHurt(class Actor
-absent	__declspec(dllimport) public: void __cdecl Actor::_notifyMobEffectsOnHurt(class ActorDamageSource const &, float)
 absent	__declspec(dllimport) public: void __cdecl Actor::onEffectUpdated(class MobEffectInstance &)
 absent	__declspec(dllimport) public: void __cdecl Actor::pickUpItem(class ItemActor
 absent	__declspec(dllimport) public: void __cdecl Actor::pickUpItem(class ItemActor &, int)
@@ -302,24 +310,17 @@ absent	__declspec(dllimport) public: void __cdecl Actor::positionPassenger(class
 absent	__declspec(dllimport) public: void __cdecl Actor::positionPassenger(class Actor &)
 absent	__declspec(dllimport) public: void __cdecl Actor::postSplashGameEvent(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::pushOutOfBlocks(class Vec3 const &)
-absent	__declspec(dllimport) public: void __cdecl Actor::_refreshAABB(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::reload(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::removeAllEffects(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::removeAllPassengers(bool, bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::removeEffect(int)
-absent	__declspec(dllimport) public: void __cdecl Actor::_sendDirtyActor
-absent	__declspec(dllimport) public: void __cdecl Actor::_sendDirtyActorData(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::setActor
 absent	__declspec(dllimport) public: void __cdecl Actor::setActorRendererId(class HashedString)
-absent	__declspec(dllimport) public: void __cdecl Actor::_setActorTypeId(enum Actor
-absent	__declspec(dllimport) public: void __cdecl Actor::_setActorTypeId(enum ActorType)
 absent	__declspec(dllimport) public: void __cdecl Actor::setBaseDefinition(struct Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::setBaseDefinition(struct ActorDefinitionIdentifier const &, bool, bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::setDead(bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::setDimension(class WeakRef<class Dimension>)
-absent	__declspec(dllimport) public: void __cdecl Actor::_setDimensionTransitionComponent(struct DimensionType, struct DimensionType, int)
 absent	__declspec(dllimport) public: void __cdecl Actor::setFallDistance(float)
-absent	__declspec(dllimport) public: void __cdecl Actor::_setHandContainerItem(class ItemStack const &, enum HandSlot)
 absent	__declspec(dllimport) public: void __cdecl Actor::setInLove(class Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::setInLove(class Actor *)
 absent	__declspec(dllimport) public: void __cdecl Actor::setInvisible(bool)
@@ -330,16 +331,14 @@ absent	__declspec(dllimport) public: void __cdecl Actor::setLeashHolder(struct A
 absent	__declspec(dllimport) public: void __cdecl Actor::setLimitedLifetimeTicks(int)
 absent	__declspec(dllimport) public: void __cdecl Actor::setNameTag(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::setPersistent(void)
-absent	__declspec(dllimport) public: void __cdecl Actor::_setPos(class Vec3 const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::setRedactableNameTag(class Bedrock::Safety::RedactableString const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::setScoreTag(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::setStrength(int)
 absent	__declspec(dllimport) public: void __cdecl Actor::setStrengthMax(int)
 absent	__declspec(dllimport) public: void __cdecl Actor::setUniqueID(struct Actor
 absent	__declspec(dllimport) public: void __cdecl Actor::setUniqueID(struct ActorUniqueID)
-absent	__declspec(dllimport) public: void __cdecl Actor::_setupServerAnimationComponent(void)
-absent	__declspec(dllimport) public: void __cdecl Actor::setYHeadRotations(float, float)
 absent	__declspec(dllimport) public: void __cdecl Actor::setYHeadRot(float)
+absent	__declspec(dllimport) public: void __cdecl Actor::setYHeadRotations(float, float)
 absent	__declspec(dllimport) public: void __cdecl Actor::spawnTrailBubbles(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::stopRiding(bool, bool, bool, bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::synchronousSetSize(float, float)
@@ -348,7 +347,6 @@ absent	__declspec(dllimport) public: void __cdecl Actor::thawFreezeEffect(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::transferTickingArea(class Dimension const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::triggerActor
 absent	__declspec(dllimport) public: void __cdecl Actor::triggerActorRemovedEvent(void)
-absent	__declspec(dllimport) public: void __cdecl Actor::_updateComposition(bool)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateDescription(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateDimensionChunkMove(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateInsideBlock(void)
@@ -356,8 +354,6 @@ absent	__declspec(dllimport) public: void __cdecl Actor::updateInvisibilityStatu
 absent	__declspec(dllimport) public: void __cdecl Actor::updateWaterState(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::wobble(void)
 absent	__declspec(dllimport) public: void __cdecl CommonResourceDefinitionMap::mergeActorAnimateScriptArray(class
-absent	__declspec(dllimport) public: void * __cdecl Player::$ctor
-absent	__declspec(dllimport) public: void * __cdecl Player::$ctor(class ILevel &, class PacketSender &, enum GameType, bool, class NetworkIdentifier const &, enum SubClientId, class mce::UUID, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, enum PlayerAuthenticationType, struct PlayerAuthenticationInfo const &, class EntityContext &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: void __cdecl Player::$damageCarriedItemOnAttack(class Actor
 absent	__declspec(dllimport) public: void __cdecl Player::$die(class Actor
 absent	__declspec(dllimport) public: void __cdecl Player::$displayClientMessage(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::optional<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>)
@@ -373,6 +369,9 @@ absent	__declspec(dllimport) public: void __cdecl Player::$openChalkboard(class 
 absent	__declspec(dllimport) public: void __cdecl Player::$openTrading(struct Actor
 absent	__declspec(dllimport) public: void __cdecl Player::$reloadHardcoded(enum Actor
 absent	__declspec(dllimport) public: void __cdecl Player::$resetUserPos(enum Actor
+absent	__declspec(dllimport) public: void __cdecl Player::_setInteractionSynchedData(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, enum Actor
+absent	__declspec(dllimport) public: void __cdecl Player::_setInteractionSynchedData(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, enum ActorInteractionHandResult)
+absent	__declspec(dllimport) public: void __cdecl Player::_setPlayerGameType(enum GameType)
 absent	__declspec(dllimport) public: void __cdecl Player::causeFoodExhaustion(float)
 absent	__declspec(dllimport) public: void __cdecl Player::completeUsingItem(void)
 absent	__declspec(dllimport) public: void __cdecl Player::eat(class ItemStack const &)
@@ -388,13 +387,10 @@ absent	__declspec(dllimport) public: void __cdecl Player::setAgent(class Agent *
 absent	__declspec(dllimport) public: void __cdecl Player::setChunkRadius(unsigned int)
 absent	__declspec(dllimport) public: void __cdecl Player::setCommandPermissions(enum CommandPermissionLevel)
 absent	__declspec(dllimport) public: void __cdecl Player::setContainerManagerModel(class std::shared_ptr<class ContainerManagerModel>)
-absent	__declspec(dllimport) public: void __cdecl Player::_setInteractionSynchedData(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, enum Actor
-absent	__declspec(dllimport) public: void __cdecl Player::_setInteractionSynchedData(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, enum ActorInteractionHandResult)
 absent	__declspec(dllimport) public: void __cdecl Player::setName(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
-absent	__declspec(dllimport) public: void __cdecl Player::_setPlayerGameType(enum GameType)
 absent	__declspec(dllimport) public: void __cdecl Player::setPlayerUIItem(enum PlayerUISlot, class ItemStack const &, bool)
-absent	__declspec(dllimport) public: void __cdecl Player::setRespawnPositionCandidate(void)
 absent	__declspec(dllimport) public: void __cdecl Player::setRespawnPosition(class BlockPos const &, struct DimensionType)
+absent	__declspec(dllimport) public: void __cdecl Player::setRespawnPositionCandidate(void)
 absent	__declspec(dllimport) public: void __cdecl Player::startGliding(void)
 absent	__declspec(dllimport) public: void __cdecl Player::startItemCooldown(class HashedString const &, int, bool)
 absent	__declspec(dllimport) public: void __cdecl Player::startItemCooldown(class Item const &, bool)
@@ -417,6 +413,10 @@ absent	__declspec(dllimport) public: void __cdecl ServerPlayer::$knockback(class
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::$knockback(class Actor *, float, float, float, struct KnockbackParameters const &)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::$openBook(int, bool, int, class BlockActor
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::$openTrading(struct Actor
+absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_logCDEvent(enum CrashDumpLogStringID, enum CrashDumpLogStringID, enum CrashDumpLogStringID, enum CrashDumpLogStringID)
+absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_logPartyState(void) const
+absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_removeNearbyEntities(void)
+absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_setContainerManagerModel(class std::shared_ptr<class ContainerManagerModel>)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::addActorToReplicationList(class gsl::not_null<class Actor
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::addActorToReplicationList(class gsl::not_null<class Actor *>, bool)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::createEditorPlayer(class Bedrock::NonOwnerPointer<class Editor::IEditorManager>)
@@ -427,23 +427,20 @@ absent	__declspec(dllimport) public: void __cdecl ServerPlayer::handleActorPickR
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::handleActorPickRequestOnServer(class Actor &, bool, bool)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::handleBlockPickRequestOnServer(class BlockPos const &, bool)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::initiateContainerClose(void)
-absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_logCDEvent(enum CrashDumpLogStringID, enum CrashDumpLogStringID, enum CrashDumpLogStringID, enum CrashDumpLogStringID)
-absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_logPartyState(void) const
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::postReplicationTick(struct Tick const &)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::preReplicationTick(struct Tick const &)
-absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_removeNearbyEntities(void)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::sendPlayerContainerClosedEvent(void)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::sendPlayerContainerOpenedEvent(enum SharedTypes::Legacy::ContainerType, class std::variant<class BlockPos, struct Actor
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::sendPlayerContainerOpenedEvent(enum SharedTypes::Legacy::ContainerType, class std::variant<class BlockPos, struct ActorUniqueID>)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::setClientChunkRadius(unsigned int, unsigned char)
-absent	__declspec(dllimport) public: void __cdecl ServerPlayer::_setContainerManagerModel(class std::shared_ptr<class ContainerManagerModel>)
 absent	public: __cdecl ExpressionNode::ExpressionNode(class
 signature	__declspec(dllimport) public: float __cdecl Actor::distanceTo(class Actor const &) const
-absent	__declspec(dllimport) public: static class Actor * __cdecl Actor::tryGetFromEntity(class StackRefResult<class EntityContext>, bool)
+spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnArmorSet(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &) const
+spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnHandContainerItemSet(enum HandSlot, class ItemStack const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$add(class ItemStack &)
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$canAddPassenger(class Actor &) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBeAffectedByArrow(class MobEffectInstance const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBeAffected(unsigned int) const
+spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBeAffectedByArrow(class MobEffectInstance const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$canBePulledIntoVehicle(void) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$canChangeDimensionsUsingPortal(void) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$canDestroyBlock(class Block const &) const
@@ -475,10 +472,10 @@ spelling	__declspec(dllimport) public: bool __cdecl Actor::$isTargetable(void) c
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$isValidTarget(class Actor *) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$load(class CompoundTag const &, class DataLoadHelper &)
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$shouldDropDeathLoot(void) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnArmorSet(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &) const
-spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnHandContainerItemSet(enum HandSlot, class ItemStack const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$startRiding(class Actor &, bool)
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$swing(enum ActorSwingSource, enum HandSlot)
+spelling	__declspec(dllimport) public: bool __cdecl Player::$_shouldProvideFeedbackOnArmorSet(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &) const
+spelling	__declspec(dllimport) public: bool __cdecl Player::$_shouldProvideFeedbackOnHandContainerItemSet(enum HandSlot, class ItemStack const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Player::$add(class ItemStack &)
 spelling	__declspec(dllimport) public: bool __cdecl Player::$canAddPassenger(class Actor &) const
 spelling	__declspec(dllimport) public: bool __cdecl Player::$canBePulledIntoVehicle(void) const
@@ -504,8 +501,6 @@ spelling	__declspec(dllimport) public: bool __cdecl Player::$isSilentObserver(vo
 spelling	__declspec(dllimport) public: bool __cdecl Player::$isSimulated(void) const
 spelling	__declspec(dllimport) public: bool __cdecl Player::$isSleeping(void) const
 spelling	__declspec(dllimport) public: bool __cdecl Player::$shouldDropDeathLoot(void) const
-spelling	__declspec(dllimport) public: bool __cdecl Player::$_shouldProvideFeedbackOnArmorSet(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &) const
-spelling	__declspec(dllimport) public: bool __cdecl Player::$_shouldProvideFeedbackOnHandContainerItemSet(enum HandSlot, class ItemStack const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Player::$startRiding(class Actor &, bool)
 spelling	__declspec(dllimport) public: bool __cdecl ServerPlayer::$canChangeDimensionsUsingPortal(void) const
 spelling	__declspec(dllimport) public: bool __cdecl ServerPlayer::$isActorRelevant(class Actor const &)
@@ -578,6 +573,8 @@ spelling	__declspec(dllimport) public: struct PlayerMovementSettings const & __c
 spelling	__declspec(dllimport) public: unsigned char __cdecl Player::$getMaxChunkBuildRadius(void) const
 spelling	__declspec(dllimport) public: unsigned char __cdecl ServerPlayer::$getMaxChunkBuildRadius(void) const
 spelling	__declspec(dllimport) public: unsigned int __cdecl Player::$getUserId(void) const
+spelling	__declspec(dllimport) public: void __cdecl Actor::$_doInitialMove(void)
+spelling	__declspec(dllimport) public: void __cdecl Actor::$_serverInitItemStackIds(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$addAdditionalSaveData(class CompoundTag &) const
 spelling	__declspec(dllimport) public: void __cdecl Actor::$addPassenger(class Actor &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$applySnapshot(class EntityContext const &, class MovementDataExtractionUtility::SnapshotAccessor const &)
@@ -589,7 +586,6 @@ spelling	__declspec(dllimport) public: void __cdecl Actor::$despawn(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$die(class ActorDamageSource const &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$doEnterWaterSplashEffect(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$doExitWaterSplashEffect(void)
-spelling	__declspec(dllimport) public: void __cdecl Actor::$_doInitialMove(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$doWaterSplashEffect(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$feed(int)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$getDebugText(class std::vector<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>, class std::allocator<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>> &)
@@ -613,13 +609,12 @@ spelling	__declspec(dllimport) public: void __cdecl Actor::$playAmbientSound(voi
 spelling	__declspec(dllimport) public: void __cdecl Actor::$playerTouch(class Player &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$readAdditionalSaveData(class CompoundTag const &, class DataLoadHelper &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$reloadComponents(enum ActorInitializationMethod, struct VariantParameterList const &)
-spelling	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcodedClient(enum ActorInitializationMethod)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcoded(enum ActorInitializationMethod, struct VariantParameterList const &)
+spelling	__declspec(dllimport) public: void __cdecl Actor::$reloadHardcodedClient(enum ActorInitializationMethod)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$remove(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$renderDebugServerState(class IOptionsReader const &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$resetUserPos(enum ActorResetRule)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$sendMotionPacketIfNeeded(void)
-spelling	__declspec(dllimport) public: void __cdecl Actor::$_serverInitItemStackIds(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$setArmor(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$setAuxValue(int)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$setCarriedItem(class ItemStack const &)
@@ -634,6 +629,8 @@ spelling	__declspec(dllimport) public: void __cdecl Actor::$setTarget(class Acto
 spelling	__declspec(dllimport) public: void __cdecl Actor::$startSwimming(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$stopSwimming(void)
 spelling	__declspec(dllimport) public: void __cdecl Actor::$useItem(class ItemStackBase &, enum ItemUseMethod, bool)
+spelling	__declspec(dllimport) public: void __cdecl Player::$_fireDimensionChanged(void)
+spelling	__declspec(dllimport) public: void __cdecl Player::$_serverInitItemStackIds(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$addAdditionalSaveData(class CompoundTag &) const
 spelling	__declspec(dllimport) public: void __cdecl Player::$addExperience(int)
 spelling	__declspec(dllimport) public: void __cdecl Player::$addLevels(int)
@@ -656,7 +653,6 @@ spelling	__declspec(dllimport) public: void __cdecl Player::$dropEquipmentOnDeat
 spelling	__declspec(dllimport) public: void __cdecl Player::$dropEquipmentOnDeath(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$emitCriticalHitParticles(class Actor const &, int)
 spelling	__declspec(dllimport) public: void __cdecl Player::$feed(int)
-spelling	__declspec(dllimport) public: void __cdecl Player::$_fireDimensionChanged(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$handleEntityEvent(enum ActorEvent, int)
 spelling	__declspec(dllimport) public: void __cdecl Player::$initHUDContainerManager(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$moveSpawnView(class Vec3 const &, struct DimensionType)
@@ -686,7 +682,6 @@ spelling	__declspec(dllimport) public: void __cdecl Player::$respawn(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$sendInventory(bool)
 spelling	__declspec(dllimport) public: void __cdecl Player::$sendMotionPacketIfNeeded(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$sendNetworkPacket(class Packet &) const
-spelling	__declspec(dllimport) public: void __cdecl Player::$_serverInitItemStackIds(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$setAbilities(class LayeredAbilities const &)
 spelling	__declspec(dllimport) public: void __cdecl Player::$setArmor(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &)
 spelling	__declspec(dllimport) public: void __cdecl Player::$setBehaviorCommandStatus(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, enum BehaviorStatus)
@@ -704,6 +699,8 @@ spelling	__declspec(dllimport) public: void __cdecl Player::$suspendRegion(void)
 spelling	__declspec(dllimport) public: void __cdecl Player::$teleportTo(class Vec3 const &, bool, int, int, bool)
 spelling	__declspec(dllimport) public: void __cdecl Player::$tickWorld(struct Tick const &)
 spelling	__declspec(dllimport) public: void __cdecl Player::$useItem(class ItemStackBase &, enum ItemUseMethod, bool)
+spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$_serverInitItemStackIds(void)
+spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$_updateChunkPublisherView(class Vec3 const &, float)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$aiStep(void)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$changeDimension(struct DimensionType)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$changeDimensionWithCredits(struct DimensionType)
@@ -737,7 +734,6 @@ spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$sendArmorDama
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$sendInventory(bool)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$sendInventoryTransaction(class InventoryTransaction const &) const
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$sendNetworkPacket(class Packet &) const
-spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$_serverInitItemStackIds(void)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setArmor(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setContainerData(class IContainerManager &, int, int)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setDamagedArmor(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &)
@@ -745,4 +741,3 @@ spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setOffhandSlo
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setPlayerGameType(enum GameType)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$slotChanged(class IContainerManager &, class Container &, int, class ItemStack const &, class ItemStack const &, bool)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$stopSleepInBed(bool, bool)
-spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$_updateChunkPublisherView(class Vec3 const &, float)
