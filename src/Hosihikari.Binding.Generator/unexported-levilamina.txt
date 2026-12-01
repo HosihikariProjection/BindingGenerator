@@ -15,7 +15,7 @@
 #              `Actor::distanceTo(Actor const&)` is the one case, exported by
 #              bedrock_runtime but not by LeviLamina.
 #
-# Carrier: 922ff2e83cd3bccae56970d325cc3669344d8117
+# Carrier: 411e12195d69522e3ffdc4cd1d349cd37205894e
 # Regenerate by relinking the emitted shim and reading "undefined symbol" lines.
 #
 # Only surfaces that reach `mc` are affected: the checkpoint surface is `ll/api`, whose
