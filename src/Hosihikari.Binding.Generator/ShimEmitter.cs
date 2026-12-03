@@ -2003,7 +2003,10 @@ internal static partial class ShimEmitter
                     break;
                 }
 
-                if (function.ClassCppName.StartsWith("ll::", StringComparison.Ordinal))
+                if (
+                    !string.Equals(function.Surface, "levilamina", StringComparison.Ordinal)
+                    || function.ClassCppName.StartsWith("ll::", StringComparison.Ordinal)
+                )
                 {
                     yield return $"    return const_cast<{function.TargetCppName}*>(dynamic_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));";
                     break;
@@ -2014,6 +2017,7 @@ internal static partial class ShimEmitter
                 // while ll's own classes have it. BDS owners downcast through the
                 // carrier's component-validated tryGetFromEntity instead; a target
                 // without it fails to compile rather than silently answering null.
+                // Endstone and Bedrock keep dynamic_cast: their classes do carry RTTI.
                 yield return $"    return static_cast<{function.TargetCppName}*>({function.TargetCppName}::tryGetFromEntity(static_cast<{function.ClassCppName}*>({SelfParameter})->getEntityContext(), false));";
                 break;
 
