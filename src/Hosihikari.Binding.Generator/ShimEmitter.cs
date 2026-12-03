@@ -1997,9 +1997,24 @@ internal static partial class ShimEmitter
             case AbiFunctionKind.Cast:
                 // The cast runs against a const view and the qualified type is what a
                 // downcast needs; the const is dropped once, at the return.
-                yield return function.CastKind == AbiCastKind.Downcast
-                    ? $"    return const_cast<{function.TargetCppName}*>(dynamic_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));"
-                    : $"    return const_cast<{function.TargetCppName}*>(static_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));";
+                if (function.CastKind != AbiCastKind.Downcast)
+                {
+                    yield return $"    return const_cast<{function.TargetCppName}*>(static_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));";
+                    break;
+                }
+
+                if (function.ClassCppName.StartsWith("ll::", StringComparison.Ordinal))
+                {
+                    yield return $"    return const_cast<{function.TargetCppName}*>(dynamic_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));";
+                    break;
+                }
+
+                // A dynamic_cast from a BDS class answers null at run time: the game's
+                // vtables carry no usable RTTI (verified on a live player, 2026-12-03),
+                // while ll's own classes have it. BDS owners downcast through the
+                // carrier's component-validated tryGetFromEntity instead; a target
+                // without it fails to compile rather than silently answering null.
+                yield return $"    return static_cast<{function.TargetCppName}*>({function.TargetCppName}::tryGetFromEntity(static_cast<{function.ClassCppName}*>({SelfParameter})->getEntityContext(), false));";
                 break;
 
             case AbiFunctionKind.EventId:
