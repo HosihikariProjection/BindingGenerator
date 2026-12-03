@@ -46,6 +46,30 @@ absent	__declspec(dllimport) public: bool __cdecl Actor::isWorldBuilder(void) co
 absent	__declspec(dllimport) public: bool __cdecl Actor::pullInEntity(class Actor &)
 absent	__declspec(dllimport) public: bool __cdecl Actor::shouldOrphan(class BlockSource &)
 absent	__declspec(dllimport) public: bool __cdecl CommandOutputMessage::operator==(class CommandOutputMessage const &) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$canBePulledIntoVehicle(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$canChangeDimensionsUsingPortal(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$canExistWhenDisallowMob(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$canPowerJump(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$checkSpawnObstruction(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$checkSpawnRules(bool)
+absent	__declspec(dllimport) public: bool __cdecl Mob::$createAIGoals(void)
+absent	__declspec(dllimport) public: bool __cdecl Mob::$hasComponent(class HashedString const &) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$inCaravan(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isAlive(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isAlliedTo(class Mob *)
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isBlocking(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isImmobile(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isSleeping(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$isSurfaceMob(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$setItemSlot(enum SharedTypes::Legacy::EquipmentSlot, class ItemStack const &)
+absent	__declspec(dllimport) public: bool __cdecl Mob::$shouldDropDeathLoot(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::$startRiding(class Actor &, bool)
+absent	__declspec(dllimport) public: bool __cdecl Mob::$swing(enum ActorSwingSource, enum HandSlot)
+absent	__declspec(dllimport) public: bool __cdecl Mob::_initHardCodedComponents(bool)
+absent	__declspec(dllimport) public: bool __cdecl Mob::_isDoingMaceSmashAttack(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::isAbleToMove(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::isTransitioningSitting(void) const
+absent	__declspec(dllimport) public: bool __cdecl Mob::shouldApplyWaterGravity(void)
 absent	__declspec(dllimport) public: bool __cdecl Player::_isChunkSourceLoaded(class Vec3 const &, class BlockSource const &) const
 absent	__declspec(dllimport) public: bool __cdecl Player::_validateSpawnPositionAvailability(class Vec3 const &, class BlockSource *, class Vec3 const *const) const
 absent	__declspec(dllimport) public: bool __cdecl Player::canStackInOffhand(class ItemStack const &) const
@@ -57,6 +81,7 @@ absent	__declspec(dllimport) public: bool __cdecl Player::hasResource(class Item
 absent	__declspec(dllimport) public: bool __cdecl Player::isEditorPlayer(void) const
 absent	__declspec(dllimport) public: bool __cdecl Player::setSpawnBlockRespawnPosition(class BlockPos const &, struct DimensionType)
 absent	__declspec(dllimport) public: char const * __cdecl AnimationScriptsDescription::$getJsonName(void)
+absent	__declspec(dllimport) public: class AABB __cdecl Mob::$_getAdjustedAABBForSpawnCheck(class AABB const &, class Vec3 const &) const
 absent	__declspec(dllimport) public: class Agent * __cdecl Player::getAgentIfAllowed(bool, struct ActorUniqueID) const
 absent	__declspec(dllimport) public: class AnimationComponent & __cdecl Actor::_getAnimationComponent(class std::shared_ptr<class AnimationComponent> &, enum AnimationComponentGroupType)
 absent	__declspec(dllimport) public: class Bedrock::Safety::RedactableString __cdecl Actor::getRedactableNameTag(void) const
@@ -69,14 +94,49 @@ absent	__declspec(dllimport) public: class ItemStack const & __cdecl Actor::getC
 absent	__declspec(dllimport) public: class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl Player::getChatDisplayName(void) const
 absent	__declspec(dllimport) public: class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl Player::getInteractText(void) const
 absent	__declspec(dllimport) public: class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> __cdecl Player::getItemInteractText(class Item const &) const
+absent	__declspec(dllimport) public: class std::optional<float> __cdecl Mob::checkTotemDeathProtection(class ActorDamageSource const &)
 absent	__declspec(dllimport) public: class std::vector<class ItemDescriptor, class std::allocator<class ItemDescriptor>> const * __cdecl Actor::tryGetEquippableSlotAllowedItems(int) const
+absent	__declspec(dllimport) public: class std::vector<class ItemStack const *, class std::allocator<class ItemStack const *>> __cdecl Mob::$getAllEquipment(void) const
+absent	__declspec(dllimport) public: class std::vector<class ItemStack const *, class std::allocator<class ItemStack const *>> __cdecl Mob::$getAllHandEquipment(void) const
+absent	__declspec(dllimport) public: enum ArmorMaterialType __cdecl Mob::$getArmorMaterialTypeInSlot(enum SharedTypes::Legacy::ArmorSlot) const
+absent	__declspec(dllimport) public: enum SharedTypes::Legacy::ActorDamageCause __cdecl Mob::$getBlockDamageCause(class Block const &) const
+absent	__declspec(dllimport) public: enum SharedTypes::Legacy::LevelSoundEvent __cdecl Mob::getSpawnSound(void) const
+absent	__declspec(dllimport) public: enum TravelType __cdecl Mob::getTravelType(void)
 absent	__declspec(dllimport) public: float __cdecl Actor::distanceSqrToBlockPosCenter(class BlockPos const &) const
 absent	__declspec(dllimport) public: float __cdecl Actor::evaluateSeatRotation(class RideableComponent const &, bool)
 absent	__declspec(dllimport) public: float __cdecl Actor::getCurrentSwimAmount(void) const
 absent	__declspec(dllimport) public: float __cdecl Actor::getRidingHeight(void) const
 absent	__declspec(dllimport) public: float __cdecl Actor::getSwimAmount(float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$_getWalkTargetValue(class BlockPos const &)
+absent	__declspec(dllimport) public: float __cdecl Mob::$causeFallDamageToActor(float, float, class ActorDamageSource)
+absent	__declspec(dllimport) public: float __cdecl Mob::$getArmorColorInSlot(enum SharedTypes::Legacy::ArmorSlot, int) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getDamageAfterEnchantReduction(class ActorDamageSource const &, float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getInterpolatedBodyRot(float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getInterpolatedBodyYaw(float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getInterpolatedHeadRot(float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getItemUseIntervalProgress(void) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getItemUseStartupProgress(void) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getMaxHeadXRot(void)
+absent	__declspec(dllimport) public: float __cdecl Mob::$getSpeed(void) const
+absent	__declspec(dllimport) public: float __cdecl Mob::$getYawSpeedInDegreesPerSecond(void) const
+absent	__declspec(dllimport) public: float __cdecl Mob::calcMoveRelativeSpeed(enum TravelType)
+absent	__declspec(dllimport) public: float __cdecl Mob::calculateAttackDamage(class Actor const &, struct CalculateAttackDamageSettings const &) const
+absent	__declspec(dllimport) public: float __cdecl Mob::getDamageAfterArmorReduction(class ActorDamageSource const &, float) const
+absent	__declspec(dllimport) public: float __cdecl Mob::getDamageAfterDamageSensorComponentAdjustments(class ActorDamageSource const &, float)
+absent	__declspec(dllimport) public: float __cdecl Mob::getJumpEffectAmplifierValue(void)
+absent	__declspec(dllimport) public: float __cdecl Mob::getJumpMultiplier(void)
+absent	__declspec(dllimport) public: float __cdecl Mob::getYBodyRotation(void) const
 absent	__declspec(dllimport) public: float __cdecl Player::getSleepRotation(void) const
 absent	__declspec(dllimport) public: int __cdecl Actor::getStrength(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::$getArmorTextureIndexInSlot(enum SharedTypes::Legacy::ArmorSlot) const
+absent	__declspec(dllimport) public: int __cdecl Mob::$getArmorValue(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::$getDeathTime(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::$getItemUseDuration(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::getArmorTypeHash(void)
+absent	__declspec(dllimport) public: int __cdecl Mob::getCarriedItemKnockbackBonus(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::getModifiedSwingDuration(enum HandSlot) const
+absent	__declspec(dllimport) public: int __cdecl Mob::getNoActionTime(void) const
+absent	__declspec(dllimport) public: int __cdecl Mob::getToughnessValue(void) const
 absent	__declspec(dllimport) public: int __cdecl Player::getItemCooldownLeft(class HashedString const &) const
 absent	__declspec(dllimport) public: int __cdecl Player::getMaxItemCooldownLeft(void) const
 absent	__declspec(dllimport) public: static class Actor * __cdecl Actor::tryGetFromEntity(class StrictEntityContext const &, class EntityRegistry &, bool)
@@ -87,13 +147,17 @@ absent	__declspec(dllimport) public: static class std::unique_ptr<class CommandO
 absent	__declspec(dllimport) public: static class std::vector<class BlockPos, class std::allocator<class BlockPos>> __cdecl Actor::getBlocksCurrentlyStandingOn(class AABB const &, class IConstBlockSource const &, float, class optional_ref<class GetCollisionShapeInterface const>)
 absent	__declspec(dllimport) public: static void ** __cdecl AnimationScriptsDescription::$vftable(void)
 absent	__declspec(dllimport) public: static void ** __cdecl CommandOrigin::$vftable(void)
+absent	__declspec(dllimport) public: static void ** __cdecl Mob::$vftable(void)
 absent	__declspec(dllimport) public: static void __cdecl CommandOutput::_mDataSetter(class
+absent	__declspec(dllimport) public: static void __cdecl Mob::_registerMobAttributes(class BaseAttributeMap &)
 absent	__declspec(dllimport) public: struct ActorDefinitionIdentifier const & __cdecl Actor::getActor
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActor
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActorBuiltInComponents(void)
+absent	__declspec(dllimport) public: struct BuiltInMobComponents __cdecl Mob::_addBuiltInMobComponents(void)
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
 absent	__declspec(dllimport) public: void * __cdecl CommandOutputParameter::$ctor(char const *)
+absent	__declspec(dllimport) public: void * __cdecl Mob::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
 absent	__declspec(dllimport) public: void * __cdecl Player::$ctor
 absent	__declspec(dllimport) public: void * __cdecl Player::$ctor(class ILevel &, class PacketSender &, enum GameType, bool, class NetworkIdentifier const &, enum SubClientId, class mce::UUID, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, enum PlayerAuthenticationType, struct PlayerAuthenticationInfo const &, class EntityContext &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &)
 absent	__declspec(dllimport) public: void __cdecl Actor::$dtor
@@ -140,8 +204,73 @@ absent	__declspec(dllimport) public: void __cdecl Actor::updateInsideBlock(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateInvisibilityStatus(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::updateWaterState(void)
 absent	__declspec(dllimport) public: void __cdecl Actor::wobble(void)
+absent	__declspec(dllimport) public: void __cdecl CommandOutput::addMessage(class std::basic_string_view<char, struct std::char_traits<char>>, class std::vector<class CommandOutputParameter, class std::allocator<class CommandOutputParameter>> const &, enum CommandOutputMessageType)
 absent	__declspec(dllimport) public: void __cdecl CommandOutput::addToResultList(class std:
 absent	__declspec(dllimport) public: void __cdecl CommonResourceDefinitionMap::mergeActorAnimateScriptArray(class
+absent	__declspec(dllimport) public: void __cdecl Mob::$_doInitialMove(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$addAdditionalSaveData(class CompoundTag &) const
+absent	__declspec(dllimport) public: void __cdecl Mob::$addPassenger(class Actor &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$aiStep(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$baseTick(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$blockedByShield(class ActorDamageSource const &, class Actor &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$clearVanishEnchantedItemsOnDeath(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$damageCarriedItemOnAttack(class Actor &, float)
+absent	__declspec(dllimport) public: void __cdecl Mob::$die(class ActorDamageSource const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$dropEquipmentOnDeath(class ActorDamageSource const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$dtor(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$handleEntityEvent(enum ActorEvent, int)
+absent	__declspec(dllimport) public: void __cdecl Mob::$hurtArmorSlots(class ActorDamageSource const &, int, class std::bitset<5>)
+absent	__declspec(dllimport) public: void __cdecl Mob::$hurtEffects(class ActorDamageSource const &, float, struct HurtEffectsSettings const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$initializeComponents(enum ActorInitializationMethod, struct VariantParameterList const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$kill(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$knockback(class Actor *, float, float, float, struct KnockbackParameters const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$newServerAiStep(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$normalTick(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$onBorn(class Actor &, class Actor &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$outOfWorld(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$pushActors(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$readAdditionalSaveData(class CompoundTag const &, class DataLoadHelper &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$reloadHardcoded(enum ActorInitializationMethod, struct VariantParameterList const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$reloadHardcodedClient(enum ActorInitializationMethod)
+absent	__declspec(dllimport) public: void __cdecl Mob::$renderDebugServerState(class IOptionsReader const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$sendArmor(class std::bitset<5>)
+absent	__declspec(dllimport) public: void __cdecl Mob::$sendArmorDamage(class std::bitset<5>)
+absent	__declspec(dllimport) public: void __cdecl Mob::$sendInventory(bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setDamagedArmor(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setEquippedSlot(enum SharedTypes::Legacy::EquipmentSlot, class ItemStack const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setSleeping(bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setSpeed(float)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setSprinting(bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setTarget(class Actor *)
+absent	__declspec(dllimport) public: void __cdecl Mob::$setTransitioningSitting(bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::$spawnAnim(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::$teleportTo(class Vec3 const &, bool, int, int, bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::_doSoulSpeedParticleEffect(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::_doSprintParticleEffect(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::_initialize(class EntityContext &, bool)
+absent	__declspec(dllimport) public: void __cdecl Mob::_processSoulSpeed(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::_updateSprintingState(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::addSpeedModifier(class mce::UUID const &, class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, float)
+absent	__declspec(dllimport) public: void __cdecl Mob::clearMainHandSlot(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::containerChanged(int)
+absent	__declspec(dllimport) public: void __cdecl Mob::dropContainer(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::emitJumpPreventedEvent(class BlockPos const &)
+absent	__declspec(dllimport) public: void __cdecl Mob::hurtArmor(class ActorDamageSource const &, int)
+absent	__declspec(dllimport) public: void __cdecl Mob::joinCaravan(class Mob *)
+absent	__declspec(dllimport) public: void __cdecl Mob::jumpFromGround(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::leaveCaravan(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::lookAt(class Actor *, float, float)
+absent	__declspec(dllimport) public: void __cdecl Mob::onPlayerDimensionChanged(class Player *, struct DimensionType, struct DimensionType)
+absent	__declspec(dllimport) public: void __cdecl Mob::resetAttributes(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::resetNoActionTime(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::setJumpTicks(int)
+absent	__declspec(dllimport) public: void __cdecl Mob::setSpeedModifier(float)
+absent	__declspec(dllimport) public: void __cdecl Mob::setYBodyRotation(float)
+absent	__declspec(dllimport) public: void __cdecl Mob::setYBodyRotations(float, float)
+absent	__declspec(dllimport) public: void __cdecl Mob::snapToYBodyRot(float)
+absent	__declspec(dllimport) public: void __cdecl Mob::tickMobEffectsVisuals(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::updateEquipment(void)
+absent	__declspec(dllimport) public: void __cdecl Mob::updateGlidingDurability(void)
 absent	__declspec(dllimport) public: void __cdecl Player::$displayClientMessage(class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const &, class std::optional<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>>>)
 absent	__declspec(dllimport) public: void __cdecl Player::$dtor
 absent	__declspec(dllimport) public: void __cdecl Player::$dtor(void)
@@ -469,4 +598,3 @@ spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setOffhandSlo
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$setPlayerGameType(enum GameType)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$slotChanged(class IContainerManager &, class Container &, int, class ItemStack const &, class ItemStack const &, bool)
 spelling	__declspec(dllimport) public: void __cdecl ServerPlayer::$stopSleepInBed(bool, bool)
-absent	__declspec(dllimport) public: void __cdecl CommandOutput::addMessage(class std::basic_string_view<char, struct std::char_traits<char>>, class std::vector<class CommandOutputParameter, class std::allocator<class CommandOutputParameter>> const &, enum CommandOutputMessageType)
