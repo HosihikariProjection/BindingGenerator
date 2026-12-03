@@ -2090,6 +2090,12 @@ internal sealed class AbiPlan
                 // library at link time but have no matching export in the shipped runtime, so
                 // the call delay-loads and dies. The header body only touches public fields and
                 // an inline constructor, so write it out instead of calling the symbol.
+                //
+                // The inline constructor alone is not enough: when `mMessages` is full the append
+                // relocates the existing elements through the out-of-line MCAPI copy constructor,
+                // which fails to resolve the same way (a second target on one `execute as`
+                // crashed the process). Grow field-wise into fresh storage first, so the append
+                // below only ever runs into spare capacity.
                 if (
                     declaration.QualifiedName == "CommandOutput"
                     && method.Name is "success" or "error"
@@ -2099,6 +2105,15 @@ internal sealed class AbiPlan
                     var bump = method.Name == "success" ? "hs_out->mSuccessCount++;" : "";
                     function.BodyOverride =
                         "([&]{ auto* hs_out = {self}; "
+                        + "if (hs_out->mMessages.size() == hs_out->mMessages.capacity()) { "
+                        + "std::vector<CommandOutputMessage> hs_rebuilt; "
+                        + "hs_rebuilt.reserve(hs_out->mMessages.size() + 1); "
+                        + "for (auto const& hs_m : hs_out->mMessages) { "
+                        + "hs_rebuilt.emplace_back(); "
+                        + "hs_rebuilt.back().mType = hs_m.mType; "
+                        + "hs_rebuilt.back().mMessageId = hs_m.mMessageId; "
+                        + "hs_rebuilt.back().mParams = hs_m.mParams; } "
+                        + "hs_out->mMessages.swap(hs_rebuilt); } "
                         + $"hs_out->mMessages.emplace_back(CommandOutputMessageType::{kind}, std::string(msgId_data, msgId_size)); "
                         + bump
                         + " }())";
