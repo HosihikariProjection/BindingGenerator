@@ -1,10 +1,10 @@
 {
   "levilamina": {
     "repository": "LiteLDev/LeviLamina",
-    "tag": "v26.60.2"
+    "tag": "v26.60.12"
   },
   "endstone": {
     "repository": "EndstoneMC/endstone",
-    "tag": "v0.11.15"
+    "tag": "v0.11.16"
   }
 }
