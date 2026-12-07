@@ -1038,6 +1038,12 @@ internal static partial class ShimEmitter
         "mc/world/DataDrivenBlockContainer.h",
         "mc/world/ServerWaypoint.h",
         "mc/world/ParticleSystemInterface.h",
+        // mc/world/actor/ActorDefinitionDescriptor.h stores an AnimationScriptsDescription,
+        // which forward-declares NamedMolangScript and destroys a vector of it through a
+        // TypedStorage destructor. The field pass can order ActorDefinitionDescriptor
+        // first, which fixes the destructor's instantiation over the incomplete type
+        // before the definition header arrives.
+        "mc/util/NamedMolangScript.h",
     ];
 
     private static IEnumerable<string> BuildIncludes(
