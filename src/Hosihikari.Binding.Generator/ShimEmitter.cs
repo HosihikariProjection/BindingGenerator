@@ -962,6 +962,10 @@ internal static partial class ShimEmitter
             )
             {
                 var full = Path.Combine(pin.Path, header.Replace('/', Path.DirectorySeparatorChar));
+                if (Environment.GetEnvironmentVariable("HS_DUMP_HEADERS") is not null)
+                {
+                    Console.Error.WriteLine($"hoist probe: {full} exists={File.Exists(full)}");
+                }
                 if (File.Exists(full))
                 {
                     yield return header;
@@ -969,13 +973,41 @@ internal static partial class ShimEmitter
                 }
 
                 // The manifest root is the carrier root; the headers live under src, but
-                // the shim includes them relative to that root.
-                var nested = Path.Combine(
+                // the shim includes them relative to that root. Since v26.60.13 the carrier
+                // splits the tree per side, so try the side roots before the flat one and
+                // spell the include the way the emitter spells every other one.
+                var found = false;
+                foreach (
+                    var (root, prefix) in new[]
+                    {
+                        (Path.Combine("src", "common", "common"), "common/common/"),
+                        (Path.Combine("src", "server", "common"), "server/common/"),
+                    }
+                )
+                {
+                    var nested = Path.Combine(
+                        pin.Path,
+                        root,
+                        header.Replace('/', Path.DirectorySeparatorChar)
+                    );
+                    if (File.Exists(nested))
+                    {
+                        yield return prefix + header;
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                {
+                    break;
+                }
+
+                var flat = Path.Combine(
                     pin.Path,
                     "src",
                     header.Replace('/', Path.DirectorySeparatorChar)
                 );
-                if (File.Exists(nested))
+                if (File.Exists(flat))
                 {
                     yield return header;
                     break;
@@ -994,6 +1026,12 @@ internal static partial class ShimEmitter
         // specialization lives here, and WeakRef<IFeature> is destroyed wherever a class
         // that stores it is.
         "mc/world/level/levelgen/feature/gamerefs_feature/GameRefsFeature.h",
+        // These headers only forward-declare the stored type, but their defaulted
+        // destructor destroys a unique_ptr of it; an emitted destructor needs the complete
+        // type. v26.60.13 started emitting the destructors.
+        "mc/world/DataDrivenBlockContainer.h",
+        "mc/world/ServerWaypoint.h",
+        "mc/world/ParticleSystemInterface.h",
     ];
 
     private static IEnumerable<string> BuildIncludes(
@@ -3817,6 +3855,22 @@ internal static partial class ShimEmitter
             {
                 return nested;
             }
+
+            // Since v26.60.13 the pin root is a side tree (src\common\common), while include
+            // spellings are relative to src (common\common\...); try every ancestor named src.
+            for (var ancestor = new DirectoryInfo(pin.Path); ancestor is not null; ancestor = ancestor.Parent)
+            {
+                if (!string.Equals(ancestor.Name, "src", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var rooted = Path.Combine(ancestor.FullName, relative);
+                if (File.Exists(rooted))
+                {
+                    return rooted;
+                }
+            }
         }
 
         return null;
@@ -4180,6 +4234,11 @@ internal static partial class ShimEmitter
                     root,
                     Path.GetFullPath(
                         Path.Combine(root.TrimEnd((char)47, (char)92), "..", "src-server")
+                    ),
+                    // v26.60.13: the pin root is src\common\common and the server tree is
+                    // <src>\server\common.
+                    Path.GetFullPath(
+                        Path.Combine(root.TrimEnd((char)47, (char)92), "..", "..", "server", "common")
                     ),
                 }
             )
