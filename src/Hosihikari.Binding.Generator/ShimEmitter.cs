@@ -4252,6 +4252,21 @@ internal static partial class ShimEmitter
 
             foreach (var file in Directory.EnumerateFiles(root, "*.h", SearchOption.AllDirectories))
             {
+                // A per-side tree can carry untracked src\ll and src\mc mirrors of the side
+                // roots; indexing both spellings makes every name ambiguous (two matches),
+                // so the flat copies lose to the side trees.
+                var relative = Path.GetRelativePath(root, file);
+                if (
+                    Directory.Exists(Path.Combine(root, "src", "common", "common"))
+                    && (
+                        relative.StartsWith("src" + Path.DirectorySeparatorChar + "ll", StringComparison.OrdinalIgnoreCase)
+                        || relative.StartsWith("src" + Path.DirectorySeparatorChar + "mc", StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+                {
+                    continue;
+                }
+
                 var key = Path.GetFileNameWithoutExtension(file);
                 if (!index.TryGetValue(key, out var list))
                 {
