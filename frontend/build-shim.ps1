@@ -57,6 +57,14 @@ for ($i = 0; $i -lt $Raw.Count; $i++) {
     $CompilerArgs += $arg
 }
 
+# Completion includes are spelled relative to src (common/common/...); the compile
+# database of a per-side carrier does not carry a bare -Isrc, so add it back. It goes
+# after the side roots: the plain ll/... and mc/... prologue includes must keep
+# resolving to the side trees, or a mirrored src\ll would shadow them as a second copy.
+if (Test-Path (Join-Path $LeviLaminaRoot "src\common\common")) {
+    $CompilerArgs += @("-I", (Join-Path $LeviLaminaRoot "src"))
+}
+
 $CompilerArgs += @(
     "-imsvc", (Join-Path $Msvc.FullName "include"),
     "-imsvc", (Join-Path $SdkRoot "$($Sdk.Name)\ucrt"),
