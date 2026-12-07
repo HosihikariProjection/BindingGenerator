@@ -7,6 +7,8 @@ param(
     [string[]]$ExternalRoot = @(),
     [string]$HeaderList = "",
     [string]$AppendSource = "",
+    [string]$SourceRoot = "",
+    [string]$ServerSourceRoot = "",
     [switch]$UseCompileCommands,
     [switch]$EmitMangledNames,
     [switch]$EmitImplicitDestructors,
@@ -43,7 +45,25 @@ if ([string]::IsNullOrWhiteSpace($EnttRoot)) {
 }
 $EnttRoot = (Resolve-Path $EnttRoot).Path
 $Output = if ([System.IO.Path]::IsPathRooted($Output)) { $Output } else { Join-Path $RepoRoot $Output }
-$SourceRoot = Join-Path $LeviLaminaRoot "src"
+# Since v26.60.13 the carrier splits its trees per side: shared headers live under
+# src/common/common and server-only ones under src/server/common, instead of src and
+# src-server. Auto-detect so both layouts keep working.
+if ([string]::IsNullOrWhiteSpace($SourceRoot)) {
+    $SourceRoot = if (Test-Path (Join-Path $LeviLaminaRoot "src\common\common")) {
+        Join-Path $LeviLaminaRoot "src\common\common"
+    } else {
+        Join-Path $LeviLaminaRoot "src"
+    }
+}
+$SourceRoot = (Resolve-Path $SourceRoot).Path
+if ([string]::IsNullOrWhiteSpace($ServerSourceRoot)) {
+    $ServerSourceRoot = if (Test-Path (Join-Path $LeviLaminaRoot "src\server\common")) {
+        Join-Path $LeviLaminaRoot "src\server\common"
+    } else {
+        Join-Path $LeviLaminaRoot "src-server"
+    }
+}
+$ServerSourceRoot = (Resolve-Path $ServerSourceRoot).Path
 
 $Headers = @(
     "mc/world/actor/Actor.h",
@@ -187,7 +207,7 @@ $SdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
 $Sdk = Get-ChildItem $SdkRoot | Sort-Object Name | Select-Object -Last 1
 
 $Includes = @("-I", $EnttRoot, "-I", $SourceRoot, "-I", (Join-Path $SourceRoot "mc"),
-    "-I", (Join-Path $LeviLaminaRoot "src-server"))
+    "-I", $ServerSourceRoot)
 foreach ($package in Get-ChildItem "$env:LOCALAPPDATA\.xmake\packages" -Recurse -Directory -Filter "include" -ErrorAction SilentlyContinue |
     Where-Object { $_.FullName -notmatch '\\e\\entt\\' } | Sort-Object FullName -Unique) {
     $Includes += @("-I", $package.FullName)
@@ -210,7 +230,7 @@ if ($UseCompileCommands) {
         throw "compile_commands.json was not found under $LeviLaminaRoot."
     }
     $CompileCommands = Get-Content $CompileCommandsPath -Raw | ConvertFrom-Json
-    $Entry = $CompileCommands | Where-Object { $_.file -match 'src[\\/]ll[\\/]api' } | Select-Object -First 1
+    $Entry = $CompileCommands | Where-Object { $_.file -match 'll[\\/]api' } | Select-Object -First 1
     if (-not $Entry) {
         throw "No ll/api entry found in compile_commands.json."
     }
@@ -235,7 +255,7 @@ if ($UseCompileCommands) {
         $CompilerArgs += $arg
     }
 
-    $CompilerArgs = @("-I", (Join-Path $LeviLaminaRoot "src-server")) + $CompilerArgs
+    $CompilerArgs = @("-I", $ServerSourceRoot) + $CompilerArgs
     $CompilerArgs += @(
         "-fms-extensions",
         "-fms-compatibility",
