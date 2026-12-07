@@ -17,7 +17,7 @@ $LlvmRoot = (Resolve-Path $LlvmRoot).Path
 $LeviLaminaRoot = (Resolve-Path $LeviLaminaRoot).Path
 $Output = if ([System.IO.Path]::IsPathRooted($Output)) { $Output } else { Join-Path $GeneratorRoot $Output }
 
-# One umbrella over src/ll/api plus src-server/ll/api. The visitor records
+# One umbrella over the shared and server ll/api trees (split per side since v26.60.13). The visitor records
 # dependency enums declared outside the filter, so no separate merge pass is
 # needed when the full API tree is parsed at once.
 & (Join-Path $PSScriptRoot "run-umbrella.ps1") `

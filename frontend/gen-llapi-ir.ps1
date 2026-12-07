@@ -7,17 +7,17 @@ param(
     [string]$Output = "artifacts/llapi-26612-player-ir"
 )
 $Headers = @(
-    'src/mc/server/ServerPlayer.h',
-    'src/mc/world/actor/player/Player.h',
-    'src/mc/world/actor/Mob.h',
-    'src/mc/world/actor/Actor.h',
-    'src/mc/util/NamedMolangScript.h',
-    'src/mc/world/actor/animation/CommonResourceDefinitionMap.h',
-    'src/mc/world/actor/AnimationScriptsDescription.h',
-    'src/mc/server/commands/CommandOrigin.h',
-    'src/mc/server/commands/CommandOutput.h',
-    'src/mc/server/commands/CommandOutputParameter.h',
-    'src/mc/server/commands/CommandOutputMessage.h'
+    'src/common/common/mc/server/ServerPlayer.h',
+    'src/common/common/mc/world/actor/player/Player.h',
+    'src/common/common/mc/world/actor/Mob.h',
+    'src/common/common/mc/world/actor/Actor.h',
+    'src/common/common/mc/util/NamedMolangScript.h',
+    'src/common/common/mc/world/actor/animation/CommonResourceDefinitionMap.h',
+    'src/common/common/mc/world/actor/AnimationScriptsDescription.h',
+    'src/common/common/mc/server/commands/CommandOrigin.h',
+    'src/common/common/mc/server/commands/CommandOutput.h',
+    'src/common/common/mc/server/commands/CommandOutputParameter.h',
+    'src/common/common/mc/server/commands/CommandOutputMessage.h'
 )
 Push-Location $PSScriptRoot
 try {

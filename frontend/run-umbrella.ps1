@@ -37,7 +37,7 @@ $Sdk = Get-ChildItem $SdkRoot | Sort-Object Name | Select-Object -Last 1
 $ClangResource = Get-ChildItem (Join-Path $LlvmRoot "lib\clang") | Sort-Object Name | Select-Object -Last 1
 
 $CompileCommands = Get-Content (Join-Path $LeviLaminaRoot "compile_commands.json") -Raw | ConvertFrom-Json
-$Entry = $CompileCommands | Where-Object { $_.file -match 'src[\\/]ll[\\/]api' } | Select-Object -First 1
+$Entry = $CompileCommands | Where-Object { $_.file -match 'll[\\/]api' } | Select-Object -First 1
 if (-not $Entry) {
     throw "No ll/api entry found in compile_commands.json."
 }
@@ -73,9 +73,18 @@ $CompilerArgs += @(
     "-isystem", (Join-Path $SdkRoot "$($Sdk.Name)\um")
 )
 
-$SourceRoots = @("src", "src-server")
-$Headers = foreach ($root in $SourceRoots) {
+# Since v26.60.13 the carrier splits its tree per side; the compile_commands includes
+# point at these roots, so the umbrella has to spell headers relative to one of them.
+$SourceRoots = if (Test-Path (Join-Path $LeviLaminaRoot "src\common\common")) {
+    @("src\common\common", "src\server\common")
+} else {
+    @("src", "src-server")
+}
+$SourceRootPaths = @(foreach ($root in $SourceRoots) {
     $rootPath = Join-Path $LeviLaminaRoot $root
+    if (Test-Path $rootPath) { $rootPath }
+})
+$Headers = foreach ($rootPath in $SourceRootPaths) {
     $headerRoot = Join-Path $rootPath $Module
     if (Test-Path $headerRoot) {
         Get-ChildItem $headerRoot -Recurse -Filter *.h | ForEach-Object {
@@ -95,11 +104,23 @@ function Test-Excluded([string]$Path) {
     return $false
 }
 
+function Get-SourceRootOf([string]$FullPath) {
+    $best = $null
+    foreach ($rootPath in $SourceRootPaths) {
+        if ($FullPath.StartsWith($rootPath + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -and
+            ($null -eq $best -or $rootPath.Length -gt $best.Length)) {
+            $best = $rootPath
+        }
+    }
+    if ($null -eq $best) { $best = $LeviLaminaRoot }
+    return $best
+}
+
 $ExtraHeaders = foreach ($item in $ExtraFilter) {
     $full = (Resolve-Path (Join-Path $LeviLaminaRoot $item)).Path
     # Included relative to their source root (mc/...), the spelling their siblings use;
-    # a src/mc prefix would let the same header load twice and split its include guard.
-    $root = Join-Path $LeviLaminaRoot ($item -split '[\\/]')[0]
+    # a root prefix would let the same header load twice and split its include guard.
+    $root = Get-SourceRootOf $full
     if (Test-Path $full -PathType Container) {
         Get-ChildItem $full -Recurse -Filter *.h | Where-Object { -not (Test-Excluded $_.FullName) } | ForEach-Object {
             [pscustomobject]@{ Header = $_; Root = $root }
@@ -123,8 +144,8 @@ $Lines += @(foreach ($item in @($ExtraHeaders) + @($Headers)) {
 Set-Content -Path $Umbrella -Value $Lines -Encoding utf8
 
 $FilterArgs = @()
-foreach ($root in $SourceRoots) {
-    $filterPath = Join-Path $LeviLaminaRoot (Join-Path $root $Module)
+foreach ($rootPath in $SourceRootPaths) {
+    $filterPath = Join-Path $rootPath $Module
     if (Test-Path $filterPath) {
         $FilterArgs += @("--filter", $filterPath)
     }
