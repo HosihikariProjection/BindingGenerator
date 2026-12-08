@@ -1022,6 +1022,43 @@ internal static partial class ShimEmitter
         }
     }
 
+    /// <summary>
+    /// Maps a hoisted spelling back to the file it names, trying the same forms the probe
+    /// used. The rest of the include set holds absolute paths, so the duplicate has to be
+    /// resolved before the two spellings can dedupe.
+    /// </summary>
+    private static string ResolveHoistedInclude(IrManifest manifest, string surface, string spelling)
+    {
+        foreach (
+            var pin in manifest.Sources.Where(pin =>
+                string.Equals(pin.Surface, surface, StringComparison.Ordinal)
+            )
+        )
+        {
+            foreach (
+                var root in new[]
+                {
+                    "",
+                    Path.Combine("src", "common", "common") + Path.DirectorySeparatorChar,
+                    Path.Combine("src", "server", "common") + Path.DirectorySeparatorChar,
+                    "src" + Path.DirectorySeparatorChar,
+                }
+            )
+            {
+                var candidate = Path.Combine(
+                    pin.Path,
+                    root + spelling.Replace('/', Path.DirectorySeparatorChar)
+                );
+                if (File.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return spelling;
+    }
+
     private static readonly string[] CompletionHeaders =
     [
         // mc/world/item/components/CustomComponentsItemComponent.h forward-declares
@@ -1044,6 +1081,10 @@ internal static partial class ShimEmitter
         // first, which fixes the destructor's instantiation over the incomplete type
         // before the definition header arrives.
         "mc/util/NamedMolangScript.h",
+        // The camera packets forward-declare their element and destroy a vector of it
+        // through a TypedStorage destructor.
+        "mc/entity/components/camera/aimassist/camera_aim_assist_actor_priority/PriorityData.h",
+        "mc/deps/shared_types/v1_26_0/camera/CameraSplineDefinition.h",
     ];
 
     private static IEnumerable<string> BuildIncludes(
@@ -4573,6 +4614,15 @@ internal static partial class ShimEmitter
             inlineBodyMembers,
             unknownArguments
         );
+
+        // The same completions the other writer hoists, pinned ahead of the ordered set: a
+        // type that only a carrier header forward-declares can be poisoned before the field
+        // order ever reaches its definition, and the field order alone cannot rank it.
+        inlineHeaders = HoistCompletionHeaders(inlineHeaders, manifest, surface)
+            .Select(spelling => ResolveHoistedInclude(manifest, surface, spelling))
+            .Concat(inlineHeaders)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         if (inlineHeaders.Count > 0)
         {
