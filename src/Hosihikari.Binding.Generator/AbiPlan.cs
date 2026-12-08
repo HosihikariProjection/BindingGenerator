@@ -3630,16 +3630,34 @@ internal sealed class AbiPlan
             }
 
             // The row is a demangled signature. Return and parameter types also carry `A::b`
-            // heads, but the member is the only one directly followed by the parameter list,
-            // so anchor on the parenthesis and take the last such match.
-            var matches = System.Text.RegularExpressions.Regex.Matches(
-                columns[1],
-                @"([A-Za-z_]\w*)::([^\s(]+)\("
-            );
-            if (matches.Count > 0)
+            // heads, but the member is the last `::` segment before the parameter list (the
+            // only parenthesis before it is a `__declspec(...)` attribute). The key keeps
+            // just the leaf class — lookups go through `LeafName`
+            // (`ServerTelemetryData::operator=`, not `Social::Events::ServerTelemetryData::operator=`).
+            var text = columns[1];
+            while (text.StartsWith("__declspec(", StringComparison.Ordinal))
             {
-                var key = matches[^1];
-                known[$"{key.Groups[1].Value}::{key.Groups[2].Value}"] = columns[0];
+                var close = text.IndexOf(')');
+                if (close < 0)
+                {
+                    break;
+                }
+                text = text[(close + 1)..].TrimStart();
+            }
+            var head = text.Split('(')[0];
+            var separator = head.LastIndexOf("::", StringComparison.Ordinal);
+            if (separator > 0)
+            {
+                var member = head[(separator + 2)..];
+                var classPart = head[..separator];
+                var leafMatch = System.Text.RegularExpressions.Regex.Match(
+                    classPart,
+                    @"([A-Za-z_]\w*)\s*$"
+                );
+                if (leafMatch.Success)
+                {
+                    known[$"{leafMatch.Groups[1].Value}::{member}"] = columns[0];
+                }
             }
         }
 
