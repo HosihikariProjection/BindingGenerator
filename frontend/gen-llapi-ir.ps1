@@ -4,7 +4,8 @@
 # unknown declaration and no actor-to-player downcast is emitted (the command origin exposes
 # its entity as an `Actor`). Keep every transitive base header in the set.
 param(
-    [string]$Output = "artifacts/llapi-26612-player-ir"
+    [string]$Output = "artifacts/llapi-26614-player-ir",
+    [string]$LeviLaminaRoot = ""
 )
 $Headers = @(
     'src/common/common/mc/server/ServerPlayer.h',
@@ -21,7 +22,7 @@ $Headers = @(
 )
 Push-Location $PSScriptRoot
 try {
-    & ./run-ll-full.ps1 -Output $Output -ExtraFilter $Headers
+    & ./run-ll-full.ps1 -Output $Output -ExtraFilter $Headers -LeviLaminaRoot $LeviLaminaRoot
     exit $LASTEXITCODE
 }
 finally {
