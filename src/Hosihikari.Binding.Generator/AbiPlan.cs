@@ -5001,6 +5001,18 @@ internal sealed class AbiPlan
             return false;
         }
 
+        // The copy-assignability fact records that <c>operator=</c> is declared, not that its
+        // body compiles; a class whose inline body fails is refused by name instead.
+        if (
+            method.Name == "operator="
+            && !IsMoveAssignment(method)
+            && BrokenOwnCopyAssignments.Contains(LeafName(declaration.QualifiedName))
+        )
+        {
+            reason = "the class's own copy assignment body does not compile";
+            return false;
+        }
+
         var returnKind = AbiKind.Void;
         var nativeReturnType = method.Signature.ReturnType.Trim();
         string? returnWrapperType = null;
@@ -9590,6 +9602,20 @@ internal sealed class AbiPlan
         member.Name == "operator="
         && IsCopyOrMoveConstructor(member)
         && member.Signature!.Parameters[0].Type.TrimEnd().EndsWith("&&", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Classes whose own copy assignment is declared — so every trait says assignable — but
+    /// whose body cannot compile. <c>MolangScriptArg</c>'s inline <c>operator=</c> assigns a
+    /// <c>std::variant</c> one of whose alternatives deletes its copy assignment under C++20,
+    /// and the error surfaces inside the carrier header at every shim that calls it. Named
+    /// from a build, like the payload tables: a declaration-level fact cannot see it.
+    /// </summary>
+    private static readonly HashSet<string> BrokenOwnCopyAssignments = new(
+        StringComparer.Ordinal
+    )
+    {
+        "MolangScriptArg",
+    };
 
     /// <summary>
     /// The final template argument of a specialization, or null when the name does not end in

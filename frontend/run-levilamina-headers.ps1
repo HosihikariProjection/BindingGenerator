@@ -186,6 +186,73 @@ New-Item -ItemType Directory -Force -Path $Output | Out-Null
 # CommandOutput.h uses fmt::format_string without including fmt itself; the game's build
 # supplies it through its precompiled header, so provide it from the umbrella instead.
 $UmbrellaPrelude = @("#include <fmt/format.h>", "#include <fmt/args.h>")
+# Definition headers whose types a later-sorted header uses only as a forward declaration,
+# while destroying or holding them as an implicit member (the same poison the emitter's
+# CompletionHeaders hoist exists for — the list order alone cannot rank them).
+$UmbrellaPrelude += @(
+    "mc/entity/components/camera/aimassist/camera_aim_assist_actor_priority/PriorityData.h",
+    "mc/config/player_capabilities/ISharedData.h",
+    "mc/scripting/commands/ScriptCommandOutput.h",
+    "mc/world/events/PlayerCraftRecipeAfterEvent.h",
+    "mc/world/events/PlayerCursorItemGrabEvent.h",
+    "mc/world/events/PlayerCursorItemReleaseEvent.h",
+    "mc/world/level/biome/serialization/BiomeDefinitionData.h",
+    "mc/deps/cereal/ComponentStorageSentinelType.h",
+    # Every element a listed EventVariantImpl base holds as a const type. The base headers
+    # forward-declare their elements and instantiate the variant at the class definition, so
+    # an element definition that only arrives later in the list poisons the variant.
+    "mc/world/events/ActorAnimationChangedEvent.h",
+    "mc/world/events/ActorBeforeAcquireItemEvent.h",
+    "mc/world/events/ActorBeforeHealEvent.h",
+    "mc/world/events/ActorBeforeHurtEvent.h",
+    "mc/world/events/ActorHealEvent.h",
+    "mc/world/events/ActorItemEventAfterDroppedItem.h",
+    "mc/world/events/ActorItemEventBeforeDroppedItem.h",
+    "mc/world/events/ActorPlacedItemEvent.h",
+    "mc/world/events/ActorUpgradeEndedEvent.h",
+    "mc/world/events/ActorUpgradeStartedEvent.h",
+    "mc/world/events/ActorUpgradeTriggeredEvent.h",
+    "mc/world/events/BeforeMountTamingEvent.h",
+    "mc/world/events/BeforeTamingEvent.h",
+    "mc/world/events/BlockRandomTickEvent.h",
+    "mc/world/events/CraftUpdateResultItemClientEvent.h",
+    "mc/world/events/IncomingPacketEvent.h",
+    "mc/world/events/LevelBroadcastEvent.h",
+    "mc/world/events/LevelDayCycleEvent.h",
+    "mc/world/events/LevelGameRuleChangeEvent.h",
+    "mc/world/events/LevelStartLeaveGameEvent.h",
+    "mc/world/events/LevelTickingAreaFinishedLoadingEvent.h",
+    "mc/world/events/LevelWeatherChangedEvent.h",
+    "mc/world/events/OutgoingPacketEvent.h",
+    "mc/world/events/PlayerCloseContainerEvent.h",
+    "mc/world/events/PlayerClosedContainerEvent.h",
+    "mc/world/events/PlayerDataDrivenScreenClosedEvent.h",
+    "mc/world/events/PlayerEmoteEvent.h",
+    "mc/world/events/PlayerHasInvalidContainerEvent.h",
+    "mc/world/events/PlayerHotbarSelectedSlotChangeEvent.h",
+    "mc/world/events/PlayerInputModeChangeEvent.h",
+    "mc/world/events/PlayerInventoryItemChangeEvent.h",
+    "mc/world/events/PlayerItemAttackEntityBeforeEvent.h",
+    "mc/world/events/PlayerMeCommandEvent.h",
+    "mc/world/events/PlayerOpenedContainerEvent.h",
+    "mc/world/events/PlayerScriptInputEvent.h",
+    "mc/world/events/PlayerSelectedItemChangedEvent.h",
+    "mc/world/events/PlayerSleepStateChangeEvent.h",
+    "mc/world/events/PlayerStopLoadingEvent.h",
+    "mc/world/events/PlayerSwingStartEvent.h",
+    "mc/world/events/PlayerTellCommandEvent.h",
+    "mc/world/events/PlayerTellRawCommandEvent.h",
+    "mc/world/events/PlayerTitleCommandEvent.h",
+    "mc/world/events/PlayerTitleRawCommandEvent.h",
+    "mc/world/events/PlayerViewPerspectiveChangedEvent.h",
+    "mc/world/events/ScreenSizeChangedEvent.h",
+    "mc/world/events/ScriptModuleShutdownEvent.h",
+    "mc/world/events/ScriptModuleStartupEvent.h",
+    "mc/world/events/ScriptingWorldInitializeEvent.h",
+    "mc/world/events/ShapedRecipeTriggeredEvent.h",
+    "mc/world/events/TamingEvent.h",
+    "mc/world/events/WorldClockRestartEvent.h"
+) | ForEach-Object { "#include `"$_`"" }
 $UmbrellaText = ($UmbrellaPrelude + ($Headers | ForEach-Object { "#include `"$_`"" })) -join "`n"
 if (-not [string]::IsNullOrWhiteSpace($AppendSource)) {
     $UmbrellaText += "`n" + [System.IO.File]::ReadAllText((Resolve-Path $AppendSource).Path)

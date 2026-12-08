@@ -1085,6 +1085,15 @@ internal static partial class ShimEmitter
         // through a TypedStorage destructor.
         "mc/entity/components/camera/aimassist/camera_aim_assist_actor_priority/PriorityData.h",
         "mc/deps/shared_types/v1_26_0/camera/CameraSplineDefinition.h",
+        // Same shape, found by the shared_types batch: the holder's implicit member or the
+        // template's dtor reaches the forward-declared type at a point the field order can
+        // put before the definition.
+        "mc/config/player_capabilities/ISharedData.h",
+        "mc/scripting/commands/ScriptCommandOutput.h",
+        "mc/world/events/PlayerCraftRecipeAfterEvent.h",
+        "mc/world/events/PlayerCursorItemGrabEvent.h",
+        "mc/world/events/PlayerCursorItemReleaseEvent.h",
+        "mc/world/level/biome/serialization/BiomeDefinitionData.h",
     ];
 
     private static IEnumerable<string> BuildIncludes(
