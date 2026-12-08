@@ -15,7 +15,7 @@
 #              `Actor::distanceTo(Actor const&)` is the one case, exported by
 #              bedrock_runtime but not by LeviLamina.
 #
-# Carrier: b6b6bbf005203eea9eace18ce3e5967970a6795d
+# Carrier: 9a5a19c926acf78118e0bb93c5e02276d64f114b
 # Regenerate by relinking the emitted shim and reading "undefined symbol" lines.
 #
 # Only surfaces that reach `mc` are affected: the checkpoint surface is `ll/api`, whose
@@ -137,6 +137,7 @@ absent	__declspec(dllimport) public: static void __cdecl CommandOutput::_mDataSe
 absent	__declspec(dllimport) public: static void __cdecl Mob::_registerMobAttributes(class BaseAttributeMap &)
 absent	__declspec(dllimport) public: struct BuiltInActorComponents __cdecl Actor::_addActorBuiltInComponents(void)
 absent	__declspec(dllimport) public: struct BuiltInMobComponents __cdecl Mob::_addBuiltInMobComponents(void)
+absent	__declspec(dllimport) public: struct ServerConfiguration::ServerConfigurationJoinInfo & __cdecl ServerConfiguration::ServerConfigurationJoinInfo::operator=(struct ServerConfiguration::ServerConfigurationJoinInfo const &)
 absent	__declspec(dllimport) public: void * __cdecl Actor::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
 absent	__declspec(dllimport) public: void * __cdecl CommandOutputParameter::$ctor(char const *)
 absent	__declspec(dllimport) public: void * __cdecl Mob::$ctor(class ActorDefinitionGroup *, struct ActorDefinitionIdentifier const &, class EntityContext &)
@@ -242,6 +243,8 @@ absent	__declspec(dllimport) public: void __cdecl ServerPlayer::handleActorPickR
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::postReplicationTick(struct Tick const &)
 absent	__declspec(dllimport) public: void __cdecl ServerPlayer::preReplicationTick(struct Tick const &)
 absent	public: __cdecl ExpressionNode::ExpressionNode(class ExpressionNode const &)
+absent	public: struct Social::Events::ServerTelemetryData & __cdecl Social::Events::ServerTelemetryData::operator=(struct Social::Events::ServerTelemetryData const &)
+absent	public: struct TextProcessorInitParams & __cdecl TextProcessorInitParams::operator=(struct TextProcessorInitParams const &)
 signature	__declspec(dllimport) public: float __cdecl Actor::distanceTo(class Actor const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnArmorSet(enum SharedTypes::Legacy::ArmorSlot, class ItemStack const &) const
 spelling	__declspec(dllimport) public: bool __cdecl Actor::$_shouldProvideFeedbackOnHandContainerItemSet(enum HandSlot, class ItemStack const &) const
