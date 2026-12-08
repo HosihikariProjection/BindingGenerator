@@ -426,6 +426,12 @@ internal static partial class ShimEmitter
 
             foreach (var name in unknown)
             {
+                if (Environment.GetEnvironmentVariable("HS_DUMP_HEADERS") is not null)
+                {
+                    Console.Error.WriteLine(
+                        $"unknown field type: {name} -> {FindHeaderByName(manifest, surface, name)}"
+                    );
+                }
                 if (FindHeaderByName(manifest, surface, name) is { } missingHeader)
                 {
                     missing.Add(NormalizeInclude(missingHeader));
@@ -1032,6 +1038,12 @@ internal static partial class ShimEmitter
         "mc/world/DataDrivenBlockContainer.h",
         "mc/world/ServerWaypoint.h",
         "mc/world/ParticleSystemInterface.h",
+        // mc/world/actor/ActorDefinitionDescriptor.h stores an AnimationScriptsDescription,
+        // which forward-declares NamedMolangScript and destroys a vector of it through a
+        // TypedStorage destructor. The field pass can order ActorDefinitionDescriptor
+        // first, which fixes the destructor's instantiation over the incomplete type
+        // before the definition header arrives.
+        "mc/util/NamedMolangScript.h",
     ];
 
     private static IEnumerable<string> BuildIncludes(
@@ -4203,9 +4215,35 @@ internal static partial class ShimEmitter
         var index = HeaderIndexFor(manifest, surface);
         string? found = null;
         var matches = index.TryGetValue(name, out var known) ? known : [];
+        if (
+            Environment.GetEnvironmentVariable("HS_DUMP_HEADERS") is not null
+            && matches.Count != 1
+        )
+        {
+            Console.Error.WriteLine(
+                $"header index: {name} matches={matches.Count} [{string.Join(", ", matches.Take(4))}]"
+            );
+        }
         if (matches.Count == 1)
         {
             found = matches[0];
+        }
+        else if (matches.Count > 1)
+        {
+            // A built carrier keeps a staged copy of every header under build\.gens; the
+            // source trees win. A per-side carrier may also carry untracked flat mirrors,
+            // which lose to the side roots.
+            static int Rank(string path) =>
+                path.Contains("\\src\\common\\common\\", StringComparison.OrdinalIgnoreCase)
+                || path.Contains("\\src\\server\\common\\", StringComparison.OrdinalIgnoreCase)
+                    ? 0
+                    : path.Contains("\\src\\", StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+            var best = matches.Min(Rank);
+            var winners = matches.Where(match => Rank(match) == best).ToList();
+            if (winners.Count == 1)
+            {
+                found = winners[0];
+            }
         }
 
         HeaderSearchCache[(surface, name)] = found;
@@ -4252,6 +4290,21 @@ internal static partial class ShimEmitter
 
             foreach (var file in Directory.EnumerateFiles(root, "*.h", SearchOption.AllDirectories))
             {
+                // A per-side tree can carry untracked src\ll and src\mc mirrors of the side
+                // roots; indexing both spellings makes every name ambiguous (two matches),
+                // so the flat copies lose to the side trees.
+                var relative = Path.GetRelativePath(root, file);
+                if (
+                    Directory.Exists(Path.Combine(root, "src", "common", "common"))
+                    && (
+                        relative.StartsWith("src" + Path.DirectorySeparatorChar + "ll", StringComparison.OrdinalIgnoreCase)
+                        || relative.StartsWith("src" + Path.DirectorySeparatorChar + "mc", StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+                {
+                    continue;
+                }
+
                 var key = Path.GetFileNameWithoutExtension(file);
                 if (!index.TryGetValue(key, out var list))
                 {
@@ -4462,6 +4515,11 @@ internal static partial class ShimEmitter
                 if (!scanned.Add(NormalizeInclude(listedHeader)))
                 {
                     continue;
+                }
+
+                if (Environment.GetEnvironmentVariable("HS_DUMP_HEADERS") is not null)
+                {
+                    Console.Error.WriteLine($"scan header: {listedHeader}");
                 }
 
                 foreach (

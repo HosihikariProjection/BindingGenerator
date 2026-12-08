@@ -36,7 +36,7 @@ $SdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
 $Sdk = Get-ChildItem $SdkRoot | Sort-Object Name | Select-Object -Last 1
 
 $CompileCommands = Get-Content (Join-Path $LeviLaminaRoot "compile_commands.json") -Raw | ConvertFrom-Json
-$Entry = $CompileCommands | Where-Object { $_.file -match 'src[\\/]ll[\\/]api' } | Select-Object -First 1
+$Entry = $CompileCommands | Where-Object { $_.file -match 'll[\\/]api' } | Select-Object -First 1
 if (-not $Entry) {
     throw "No ll/api entry found in compile_commands.json."
 }
@@ -55,6 +55,14 @@ for ($i = 0; $i -lt $Raw.Count; $i++) {
         continue
     }
     $CompilerArgs += $arg
+}
+
+# Completion includes are spelled relative to src (common/common/...); the compile
+# database of a per-side carrier does not carry a bare -Isrc, so add it back. It goes
+# after the side roots: the plain ll/... and mc/... prologue includes must keep
+# resolving to the side trees, or a mirrored src\ll would shadow them as a second copy.
+if (Test-Path (Join-Path $LeviLaminaRoot "src\common\common")) {
+    $CompilerArgs += @("-I", (Join-Path $LeviLaminaRoot "src"))
 }
 
 $CompilerArgs += @(
