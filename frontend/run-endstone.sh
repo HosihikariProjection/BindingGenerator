@@ -169,6 +169,7 @@ trap 'popd >/dev/null' EXIT
     --filter "$include_root/endstone" \
     --configuration "$configuration" \
     --module endstone \
+    --emit-implicit-default-constructors 'endstone::MessageForm' \
     --source "$include_root/endstone/endstone.hpp" \
     -- \
     -std=c++20 \
