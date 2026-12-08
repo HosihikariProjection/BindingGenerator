@@ -3033,17 +3033,21 @@ internal static partial class ShimEmitter
             (
                 copyAssign
                     ? names.Where(name =>
-                        // The recorded fact is the authority; a class the IR carries an answer
-                        // for needs neither table. A payload the surface never declares falls
-                        // back to them, and to the carrier-header walk behind them.
-                        CopyAssignableFacts.TryGetValue(name, out var assignable)
-                            ? !assignable
-                            : UncopyablePayloads.Contains(name)
-                                || UnassignablePayloads.Contains(name)
-                                || StoresUnassignable(manifest, surface, name)
-                                // A declared-but-unexported operator= is the same shape as one
-                                // the trait already refuses; only the link can tell them apart.
-                                || AbiPlan.IsUnexported(name, "operator=", surface)
+                        // The recorded fact decides compile-time copyability; a class the IR
+                        // carries an answer for needs neither table for that. A declared
+                        // operator= that never reaches the library still reports assignable,
+                        // though, and only the link can tell — the unexported list is checked
+                        // past the fact, not instead of it.
+                        (
+                            CopyAssignableFacts.TryGetValue(name, out var assignable)
+                                ? !assignable
+                                : UncopyablePayloads.Contains(name)
+                                    || UnassignablePayloads.Contains(name)
+                                    || StoresUnassignable(manifest, surface, name)
+                        )
+                        // A declared-but-unexported operator= is the same shape as one the
+                        // trait already refuses.
+                        || AbiPlan.IsUnexported(name, "operator=", surface)
                     )
                     : names.Where(name =>
                         UncopyablePayloads.Contains(name)
