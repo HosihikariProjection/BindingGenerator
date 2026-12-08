@@ -56,6 +56,9 @@ struct Options
     // A surface planned from headers alone releases by-value results through the record's
     // destructor, and the header never spells an implicit one out.
     bool EmitImplicitDestructors = false;
+    // A class with no declared constructor still gets a factory when it is named here: the
+    // implicit default constructor is declared and emitted for exactly these records.
+    std::set<std::string> ImplicitDefaultCtors;
     // Virtual members are dispatched through the object's vftable; the slot index is
     // computed with clang's MicrosoftVTableContext and kept relative to the address point.
     bool EmitVTableIndices = false;
@@ -444,6 +447,24 @@ bool parseOptions(int argc, char** argv, Options& Opt)
         else if (Arg == "--emit-implicit-destructors")
         {
             Opt.EmitImplicitDestructors = true;
+        }
+        else if (Arg == "--emit-implicit-default-constructors")
+        {
+            std::string Names;
+            if (!next(Names))
+            {
+                return false;
+            }
+            llvm::StringRef Rest(Names);
+            while (!Rest.empty())
+            {
+                auto [Name, Tail] = Rest.split(',');
+                if (!Name.empty())
+                {
+                    Opt.ImplicitDefaultCtors.emplace(Name);
+                }
+                Rest = Tail;
+            }
         }
         else if (Arg == "--emit-vtable-indices")
         {
@@ -1766,6 +1787,15 @@ private:
         {
             return false;
         }
+        if (auto* Constructor = dyn_cast<CXXConstructorDecl>(Method))
+        {
+            if (!Constructor->isImplicit())
+            {
+                return true;
+            }
+            return Constructor->isDefaultConstructor() && Constructor->getAccess() == AS_public &&
+                   Opt.ImplicitDefaultCtors.contains(Owner->getQualifiedNameAsString());
+        }
         if (!Method->isImplicit())
         {
             return true;
@@ -1937,6 +1967,7 @@ int main(int argc, char** argv)
         llvm::errs() << "usage: hosihikari-ir-frontend --surface <surface> --output <dir> --root <include-root> "
                         "--configuration <id> [--header <header>] [--source <file>] [--filter <path>] "
                         "[--external-root <path>] [--module <module>] [--flatten-anonymous-fields] "
+                        "[--emit-implicit-default-constructors <qualified-names>] "
                         "-- <clang args>\n";
         return 2;
     }
@@ -2002,6 +2033,31 @@ int main(int argc, char** argv)
         Forcer.TraverseDecl(AST->getASTContext().getTranslationUnitDecl());
     }
 
+    // A named class needs its implicit default constructor declared even when nothing uses
+    // it; only the listed records are forced so the rest of the surface stays unchanged.
+    if (!Opt.ImplicitDefaultCtors.empty() && AST->hasSema())
+    {
+        struct ImplicitDefaultConstructorForcer : clang::RecursiveASTVisitor<ImplicitDefaultConstructorForcer>
+        {
+            clang::Sema&                 Sema;
+            const std::set<std::string>& Names;
+            ImplicitDefaultConstructorForcer(clang::Sema& S, const std::set<std::string>& N)
+                : Sema(S)
+                , Names(N)
+            {
+            }
+            bool VisitCXXRecordDecl(clang::CXXRecordDecl* Decl)
+            {
+                if (Decl->isCompleteDefinition() && Names.contains(Decl->getQualifiedNameAsString()))
+                {
+                    Sema.ForceDeclarationOfImplicitMembers(Decl);
+                }
+                return true;
+            }
+        } Forcer(AST->getSema(), Opt.ImplicitDefaultCtors);
+        Forcer.TraverseDecl(AST->getASTContext().getTranslationUnitDecl());
+    }
+
     IrVisitor Visitor(AST->getASTContext(), Opt, AST->hasSema() ? &AST->getSema() : nullptr);
     Visitor.TraverseDecl(AST->getASTContext().getTranslationUnitDecl());
     Visitor.EmitDependencyRecords();
@@ -2034,7 +2090,7 @@ int main(int argc, char** argv)
 
     llvm::json::Object Frontend;
     Frontend["name"]     = "libtooling";
-    Frontend["version"]  = "0.4.0";
+    Frontend["version"]  = "0.5.0";
     Frontend["llvm"]     = "23.1.0";
     Manifest["frontend"] = std::move(Frontend);
 

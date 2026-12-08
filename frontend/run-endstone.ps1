@@ -66,6 +66,7 @@ try {
         --filter (Join-Path $IncludeRoot "endstone") `
         --configuration win-x64-server `
         --module endstone `
+        --emit-implicit-default-constructors endstone::MessageForm `
         --source (Join-Path $IncludeRoot "endstone\endstone.hpp") `
         -- @CompilerArgs
 

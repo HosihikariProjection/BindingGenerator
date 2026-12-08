@@ -46,7 +46,7 @@ For the Endstone Linux configuration:
   --output artifacts/endstone-linux-ir
 ```
 
-The script emits `linux-x64-server` IR and validates it with the .NET CLI. On libstdc++, `--compat-include` can force-include headers such as the Endstone `std::floorf` compatibility shim from `HosihikariProjection/EndstoneBinding`.
+The script emits `linux-x64-server` IR and validates it with the .NET CLI. On libstdc++, `--compat-include` can force-include headers such as the Endstone `std::floorf` compatibility shim from `HosihikariProjection/EndstoneBinding`. The script also passes `--emit-implicit-default-constructors endstone::MessageForm`: a class with no declared constructor gets a factory when it is named in that comma-separated list, which is why `MessageForm` alone carries a `Create`.
 
 ## Symbol prototype (Bedrock 1.21.3)
 
