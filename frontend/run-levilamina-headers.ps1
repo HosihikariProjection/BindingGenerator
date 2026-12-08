@@ -9,6 +9,7 @@ param(
     [string]$AppendSource = "",
     [string]$SourceRoot = "",
     [string]$ServerSourceRoot = "",
+    [string]$ClientSourceRoot = "",
     [switch]$UseCompileCommands,
     [switch]$EmitMangledNames,
     [switch]$EmitImplicitDestructors,
@@ -64,6 +65,14 @@ if ([string]::IsNullOrWhiteSpace($ServerSourceRoot)) {
     }
 }
 $ServerSourceRoot = (Resolve-Path $ServerSourceRoot).Path
+if ([string]::IsNullOrWhiteSpace($ClientSourceRoot)) {
+    $ClientSourceRoot = if (Test-Path (Join-Path $LeviLaminaRoot "src\client\common")) {
+        Join-Path $LeviLaminaRoot "src\client\common"
+    } else {
+        Join-Path $LeviLaminaRoot "src-client"
+    }
+}
+$ClientSourceRoot = if (Test-Path $ClientSourceRoot) { (Resolve-Path $ClientSourceRoot).Path } else { "" }
 
 $Headers = @(
     "mc/world/actor/Actor.h",
@@ -164,7 +173,15 @@ if (-not [string]::IsNullOrWhiteSpace($HeaderList)) {
         Where-Object { $_ -ne "" -and -not $_.StartsWith("#") }
 }
 foreach ($header in $Headers) {
-    if (-not (Test-Path (Join-Path $SourceRoot $header))) {
+    # A hinted header can live on any of the per-side roots; the compiler gets all of them on
+    # the include path, so the check must accept the same breadth or it refuses valid names.
+    if (
+        -not (
+            (Test-Path (Join-Path $SourceRoot $header)) -or
+            (Test-Path (Join-Path $ServerSourceRoot $header)) -or
+            ($ClientSourceRoot -and (Test-Path (Join-Path $ClientSourceRoot $header)))
+        )
+    ) {
         throw "LeviLamina header was not found: $header"
     }
 }
@@ -275,6 +292,7 @@ $Sdk = Get-ChildItem $SdkRoot | Sort-Object Name | Select-Object -Last 1
 
 $Includes = @("-I", $EnttRoot, "-I", $SourceRoot, "-I", (Join-Path $SourceRoot "mc"),
     "-I", $ServerSourceRoot)
+if ($ClientSourceRoot) { $Includes += @("-I", $ClientSourceRoot) }
 foreach ($package in Get-ChildItem "$env:LOCALAPPDATA\.xmake\packages" -Recurse -Directory -Filter "include" -ErrorAction SilentlyContinue |
     Where-Object { $_.FullName -notmatch '\\e\\entt\\' } | Sort-Object FullName -Unique) {
     $Includes += @("-I", $package.FullName)
