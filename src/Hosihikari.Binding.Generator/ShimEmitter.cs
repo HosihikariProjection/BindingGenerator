@@ -260,6 +260,13 @@ internal static partial class ShimEmitter
         if (string.Equals(surface, "endstone", StringComparison.Ordinal))
         {
             header.Add("HOSIHIKARI_SHIM_EXPORT void* hosihikari_endstone_get_server() noexcept;");
+            header.Add("HOSIHIKARI_SHIM_EXPORT void* hosihikari_endstone_get_command_map() noexcept;");
+            header.Add(
+                "HOSIHIKARI_SHIM_EXPORT HosihikariSharedHandle hosihikari_endstone_command_executor_create(void* invoke, void* user_data, void* release) noexcept;"
+            );
+            header.Add(
+                "HOSIHIKARI_SHIM_EXPORT HosihikariSharedHandle hosihikari_endstone_plugin_command_adopt(void* owned) noexcept;"
+            );
         }
 
         header.AddRange(["", "}"]);
@@ -321,10 +328,19 @@ internal static partial class ShimEmitter
 
         if (string.Equals(surface, "endstone", StringComparison.Ordinal))
         {
+            source.Add("#include <cstring>");
             // The Endstone public API relies on declaration order and complete types; the
             // umbrella keeps the generated translation unit equivalent to a plugin build.
             source.Add("#include \"endstone/endstone.hpp\"");
             source.Add("#include \"endstone/detail.h\"");
+            // The command map is only reachable through the core server's private field. The
+            // accessor below reads it; the macro turns private members public and collides with
+            // one header that forward-declares a nested class before any access specifier, so
+            // that header is parsed first and skipped by its include guard.
+            source.Add("#include \"bedrock/platform/brstd/associative_adapter.h\"");
+            source.Add("#define private public");
+            source.Add("#include \"endstone/core/server.h\"");
+            source.Add("#undef private");
         }
         else
         {
@@ -876,6 +892,112 @@ internal static partial class ShimEmitter
             source.Add(body[..^1]);
         }
 
+        if (string.Equals(surface, "endstone", StringComparison.Ordinal))
+        {
+            // The command map is only reachable through the private core field; the whole
+            // surface shares one server instance, so the downcast is fixed.
+            source.Add("[[maybe_unused]] void* hs_endstone_command_map() noexcept");
+            source.Add("{");
+            source.Add("    try {");
+            source.Add(
+                "        auto& hs_server = static_cast<::endstone::core::EndstoneServer&>(::endstone::detail::getServer());"
+            );
+            source.Add("        auto* hs_map = hs_server.command_map_.get();");
+            source.Add(
+                "        if (hs_map == nullptr) { setLastError(\"command map is not available\"); return nullptr; }"
+            );
+            source.Add("        return hs_map;");
+            source.Add(
+                "    } catch (std::exception const& hs_error) { setLastError(hs_error.what()); return nullptr; }"
+            );
+            source.Add(
+                "    catch (...) { setLastError(\"unknown native error\"); return nullptr; }"
+            );
+            source.Add("}");
+            source.Add("");
+            // The executor the host delegates to: it marshals the argument vector and calls
+            // the managed trampoline; the host owns the allocation through the shared handle.
+            source.Add(
+                "struct hs_endstone_command_executor final : ::endstone::CommandExecutor"
+            );
+            source.Add("{");
+            source.Add(
+                "    using hs_invoke = void (*)(void*, void*, void*, HosihikariStringView const*, std::size_t);"
+            );
+            source.Add("    hs_invoke invoke;");
+            source.Add("    void* user_data;");
+            source.Add("    void* release;");
+            source.Add(
+                "    hs_endstone_command_executor(void* invoke, void* user_data, void* release)"
+            );
+            source.Add(
+                "        : invoke(reinterpret_cast<hs_invoke>(invoke)), user_data(user_data), release(release)"
+            );
+            source.Add("    {");
+            source.Add("    }");
+            source.Add("    ~hs_endstone_command_executor() override");
+            source.Add("    {");
+            source.Add(
+                "        if (release != nullptr) { reinterpret_cast<void (*)(void*)>(release)(user_data); }"
+            );
+            source.Add("    }");
+            source.Add(
+                "    bool onCommand(::endstone::CommandSender& sender, ::endstone::Command const& command, std::vector<std::string> const& args) override"
+            );
+            source.Add("    {");
+            source.Add("        std::vector<HosihikariStringView> views;");
+            source.Add("        views.reserve(args.size());");
+            source.Add(
+                "        for (auto const& arg : args) { views.push_back(HosihikariStringView{arg.data(), arg.size()}); }"
+            );
+            source.Add(
+                "        invoke(user_data, &sender, const_cast<::endstone::Command*>(&command), views.data(), views.size());"
+            );
+            source.Add("        return true;");
+            source.Add("    }");
+            source.Add("};");
+            source.Add("");
+            source.Add(
+                "[[maybe_unused]] HosihikariSharedHandle hs_endstone_command_executor_create(void* invoke, void* user_data, void* release) noexcept"
+            );
+            source.Add("{");
+            source.Add("    try {");
+            source.Add(
+                "        if (invoke == nullptr) { setLastError(\"command executor invoke pointer is null\"); return {}; }"
+            );
+            source.Add(
+                "        return hs_make_shared_handle(std::static_pointer_cast<::endstone::CommandExecutor>(std::make_shared<hs_endstone_command_executor>(invoke, user_data, release)));"
+            );
+            source.Add(
+                "    } catch (std::exception const& hs_error) { setLastError(hs_error.what()); return {}; }"
+            );
+            source.Add("    catch (...) { setLastError(\"unknown native error\"); return {}; }");
+            source.Add("}");
+            source.Add("");
+            // `PluginCommand.Create` hands back a raw owned pointer; the tag has to become
+            // `Command` because that is what a shared handle's consumers unpack it as.
+            source.Add(
+                "[[maybe_unused]] HosihikariSharedHandle hs_endstone_plugin_command_adopt(void* owned) noexcept"
+            );
+            source.Add("{");
+            source.Add("    try {");
+            source.Add(
+                "        if (owned == nullptr) { setLastError(\"plugin command pointer is null\"); return {}; }"
+            );
+            source.Add(
+                "        std::shared_ptr<::endstone::PluginCommand> hs_command(static_cast<::endstone::PluginCommand*>(owned));"
+            );
+            source.Add(
+                "        return hs_make_shared_handle(std::static_pointer_cast<::endstone::Command>(std::move(hs_command)));"
+            );
+            source.Add(
+                "    } catch (std::exception const& hs_error) { setLastError(hs_error.what()); return {}; }"
+            );
+            source.Add("    catch (...) { setLastError(\"unknown native error\"); return {}; }");
+            source.Add("}");
+            source.Add("");
+        }
+
         source.Add("const HosihikariBindingTableV1 kTable{");
         source.Add("    std::uint32_t{1},");
         source.Add("    static_cast<std::uint32_t>(sizeof(HosihikariBindingTableV1)),");
@@ -888,6 +1010,32 @@ internal static partial class ShimEmitter
         source.Add("");
         source.Add("}  // namespace");
         source.Add("");
+
+        if (string.Equals(surface, "endstone", StringComparison.Ordinal))
+        {
+            // The core headers keep namespace-scope globals whose constructors the runtime
+            // defines but does not export. Nothing in the generated bodies calls them; the
+            // definitions only close the link.
+            source.Add("HashedString::HashedString(std::nullptr_t) : last_match_(nullptr) {}");
+            source.Add("");
+            source.Add("HashedString::HashedString(char const* str)");
+            source.Add(
+                "    : str_hash_(computeHash(str)), str_(str == nullptr ? std::string{} : std::string{str}), last_match_(nullptr)"
+            );
+            source.Add("{");
+            source.Add("}");
+            source.Add("");
+            source.Add("RakNet::SystemAddress::SystemAddress()");
+            source.Add("{");
+            source.Add("    std::memset(static_cast<void*>(this), 0, sizeof(*this));");
+            source.Add("    address.addr4.sin_family = AF_INET;");
+            source.Add("    systemIndex = static_cast<SystemIndex>(-1);");
+            source.Add("}");
+            source.Add("");
+            source.Add("BaseGameVersion::BaseGameVersion() = default;");
+            source.Add("");
+        }
+
         source.Add(
             "extern \"C\" HOSIHIKARI_SHIM_EXPORT const HosihikariBindingTableV1* hosihikari_get_binding_table_v1()"
         );
@@ -916,6 +1064,27 @@ internal static partial class ShimEmitter
             source.Add(
                 "    catch (...) { setLastError(\"unknown native error\"); return nullptr; }"
             );
+            source.Add("}");
+            source.Add("");
+            source.Add(
+                "extern \"C\" HOSIHIKARI_SHIM_EXPORT void* hosihikari_endstone_get_command_map() noexcept"
+            );
+            source.Add("{");
+            source.Add("    return hs_endstone_command_map();");
+            source.Add("}");
+            source.Add("");
+            source.Add(
+                "extern \"C\" HOSIHIKARI_SHIM_EXPORT HosihikariSharedHandle hosihikari_endstone_command_executor_create(void* invoke, void* user_data, void* release) noexcept"
+            );
+            source.Add("{");
+            source.Add("    return hs_endstone_command_executor_create(invoke, user_data, release);");
+            source.Add("}");
+            source.Add("");
+            source.Add(
+                "extern \"C\" HOSIHIKARI_SHIM_EXPORT HosihikariSharedHandle hosihikari_endstone_plugin_command_adopt(void* owned) noexcept"
+            );
+            source.Add("{");
+            source.Add("    return hs_endstone_plugin_command_adopt(owned);");
             source.Add("}");
         }
 

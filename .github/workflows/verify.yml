@@ -140,7 +140,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: HosihikariProjection/EndstoneBinding
-          ref: 7aba9c1ad187a7491548b13c87399a79ee8a2e58
+          ref: 5e8cfaaaa7e6f83f87b1d6e69108f3ab5238fefc
           path: Binding.Endstone
           fetch-depth: 1
 
@@ -171,6 +171,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
+
+      - name: Endstone core dependencies
+        working-directory: Binding.Generator
+        run: ./frontend/fetch-endstone-deps.sh artifacts/endstone-deps
 
       - name: Cache LLVM
         id: llvm-cache
@@ -234,9 +238,18 @@ jobs:
             -include ../Binding.Endstone/native/BindingShim/linux-compat.h \
             -I ../endstone/include \
             -I ../endstone/include/endstone \
+            -I ../endstone/src \
             -I artifacts/endstone-generated/include \
             -I ../expected-lite/include \
             -I ../nlohmann-json/include \
+            -I artifacts/endstone-deps/boost/boost_1_91_0 \
+            -I artifacts/endstone-deps/glm/glm-1.0.3 \
+            -I artifacts/endstone-deps/gsl/GSL-4.2.2/include \
+            -I artifacts/endstone-deps/entt/entt-3.16.0/src \
+            -I artifacts/endstone-deps/cpptrace/cpptrace-1.0.4/include \
+            -I artifacts/endstone-deps/concurrentqueue/concurrentqueue-1.0.4 \
+            -I artifacts/endstone-deps/raknet/RakNet-1a169895a900c9fc4841c556e16514182b75faf8/Source \
+            -DENTT_SPARSE_PAGE=2048 -DENTT_NO_MIXIN \
             artifacts/emitted-linux/shim/linux-x64-server/endstone/binding_table.cpp \
             -o artifacts/libendstone-linux-shim.so \
             -ldl
@@ -245,4 +258,4 @@ jobs:
         working-directory: Binding.Generator
         run: |
           nm -D --defined-only artifacts/libendstone-linux-shim.so \
-            | grep -E 'hosihikari_(get_binding_table_v1|endstone_get_server)'
+            | grep -E 'hosihikari_(get_binding_table_v1|endstone_get_server|endstone_get_command_map|endstone_command_executor_create|endstone_plugin_command_adopt)'

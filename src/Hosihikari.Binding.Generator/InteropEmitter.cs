@@ -607,9 +607,14 @@ internal static class InteropEmitter
                 );
                 if (loadIndex >= 0)
                 {
-                    lines.Insert(
+                    lines.InsertRange(
                         loadIndex + 1,
-                        "        s_getServer = (delegate* unmanaged[Cdecl]<void*>)s_library.GetExport(\"hosihikari_endstone_get_server\");"
+                        [
+                            "        s_getServer = (delegate* unmanaged[Cdecl]<void*>)s_library.GetExport(\"hosihikari_endstone_get_server\");",
+                            "        s_getCommandMap = (delegate* unmanaged[Cdecl]<void*>)s_library.GetExport(\"hosihikari_endstone_get_command_map\");",
+                            "        s_createCommandExecutor = (delegate* unmanaged[Cdecl]<void*, void*, void*, global::Hosihikari.Binding.Abi.SharedHandleData>)s_library.GetExport(\"hosihikari_endstone_command_executor_create\");",
+                            "        s_adoptPluginCommand = (delegate* unmanaged[Cdecl]<void*, global::Hosihikari.Binding.Abi.SharedHandleData>)s_library.GetExport(\"hosihikari_endstone_plugin_command_adopt\");",
+                        ]
                     );
                 }
 
@@ -617,6 +622,9 @@ internal static class InteropEmitter
                     lines.Count - 1,
                     [
                         "    private static delegate* unmanaged[Cdecl]<void*> s_getServer;",
+                        "    private static delegate* unmanaged[Cdecl]<void*> s_getCommandMap;",
+                        "    private static delegate* unmanaged[Cdecl]<void*, void*, void*, global::Hosihikari.Binding.Abi.SharedHandleData> s_createCommandExecutor;",
+                        "    private static delegate* unmanaged[Cdecl]<void*, global::Hosihikari.Binding.Abi.SharedHandleData> s_adoptPluginCommand;",
                         "",
                         "    public static nint GetServer()",
                         "    {",
@@ -632,6 +640,54 @@ internal static class InteropEmitter
                         "        }",
                         "",
                         "        return (nint)server;",
+                        "    }",
+                        "",
+                        "    public static nint GetCommandMap()",
+                        "    {",
+                        "        if (s_getCommandMap == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(\"BindingShim is not loaded. Call NativeMethods.Load(path) first.\");",
+                        "        }",
+                        "",
+                        "        var map = s_getCommandMap();",
+                        "        if (map == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(GetLastError() ?? \"Failed to get the Endstone command map.\");",
+                        "        }",
+                        "",
+                        "        return (nint)map;",
+                        "    }",
+                        "",
+                        "    public static global::Hosihikari.Binding.Abi.SharedHandleData CreateCommandExecutor(nint invoke, nint userData, nint release)",
+                        "    {",
+                        "        if (s_createCommandExecutor == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(\"BindingShim is not loaded. Call NativeMethods.Load(path) first.\");",
+                        "        }",
+                        "",
+                        "        var handle = s_createCommandExecutor((void*)invoke, (void*)userData, (void*)release);",
+                        "        if (handle.Holder == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(GetLastError() ?? \"Failed to create a command executor.\");",
+                        "        }",
+                        "",
+                        "        return handle;",
+                        "    }",
+                        "",
+                        "    public static global::Hosihikari.Binding.Abi.SharedHandleData AdoptPluginCommand(nint owned)",
+                        "    {",
+                        "        if (s_adoptPluginCommand == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(\"BindingShim is not loaded. Call NativeMethods.Load(path) first.\");",
+                        "        }",
+                        "",
+                        "        var handle = s_adoptPluginCommand((void*)owned);",
+                        "        if (handle.Holder == null)",
+                        "        {",
+                        "            throw new global::System.InvalidOperationException(GetLastError() ?? \"Failed to adopt a plugin command.\");",
+                        "        }",
+                        "",
+                        "        return handle;",
                         "    }",
                         "",
                     ]
