@@ -19,10 +19,22 @@ function Fetch([string]$Name, [string]$Pin, [string]$Url, [scriptblock]$Validate
     $root = Join-Path $Destination $Name
     if (Test-Path $root) { Remove-Item $root -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $root | Out-Null
-    $archive = Join-Path $env:TEMP "endstone-dep-$Name-$([guid]::NewGuid().ToString('N')).zip"
+    $path = ($Url -split '\?')[0]
+    $extension = if ($path.EndsWith(".tar.gz")) { ".tar.gz" } else { [System.IO.Path]::GetExtension($path) }
+    $archive = Join-Path $env:TEMP "endstone-dep-$Name-$([guid]::NewGuid().ToString('N'))$extension"
     try {
-        & curl.exe -fsSL --retry 3 --max-time 600 -o $archive $Url
-        if ($LASTEXITCODE -ne 0) { throw "downloading $Name from $Url failed" }
+        # A runner has handed back cleanly-terminated but truncated archives; list the archive
+        # first and re-download whenever it does not read back, which a truncation always makes
+        # it fail. --retry-all-errors extends curl's retries to those transfers.
+        $fetched = $false
+        for ($attempt = 1; $attempt -le 3 -and -not $fetched; $attempt++) {
+            & curl.exe -fsSL --retry 3 --retry-all-errors --max-time 600 -o $archive $Url
+            if ($LASTEXITCODE -ne 0) { Write-Output "  $Name download attempt $attempt failed"; continue }
+            & "$env:SystemRoot\System32\tar.exe" -tf $archive 1> $null
+            if ($LASTEXITCODE -eq 0) { $fetched = $true; break }
+            Write-Output "  $Name archive unreadable (attempt $attempt, $((Get-Item $archive).Length) bytes)"
+        }
+        if (-not $fetched) { throw "downloading $Name from $Url failed" }
         # bsdtar extracts the archives wherever they were produced; Expand-Archive trips over
         # the relative spellings upstream uses. The Windows copy is named explicitly because a
         # Git for Windows install can shadow `tar` with GNU tar, which cannot read zip.
@@ -37,8 +49,9 @@ function Fetch([string]$Name, [string]$Pin, [string]$Url, [scriptblock]$Validate
     Write-Output "  $Name $Pin fetched"
 }
 
-# boost archives keep one nested version directory.
-Fetch "boost" "1.91.0" "https://archives.boost.io/release/1.91.0/source/boost_1_91_0.zip" {
+# boost archives keep one nested version directory. tar.gz over the equally offered .zip:
+# smaller, and the stream's gzip CRC makes a damaged transfer fail the listing check.
+Fetch "boost" "1.91.0" "https://archives.boost.io/release/1.91.0/source/boost_1_91_0.tar.gz" {
     param($root)
     if (-not (Test-Path (Join-Path $root "boost_1_91_0\boost\version.hpp"))) {
         throw "boost extract looks incomplete"

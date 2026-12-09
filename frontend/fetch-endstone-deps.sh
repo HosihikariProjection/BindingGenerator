@@ -21,9 +21,29 @@ fetch() {
     root="$destination/$name"
     rm -rf "$root"
     mkdir -p "$root"
-    archive="$(mktemp "${TMPDIR:-/tmp}/endstone-dep-$name-XXXXXX.zip")"
-    curl -fsSL --retry 3 --max-time 600 -o "$archive" "$url"
-    unzip -q "$archive" -d "$root"
+    archive="$(mktemp "${TMPDIR:-/tmp}/endstone-dep-$name-XXXXXX")"
+    case "$url" in *.tar.gz) tarball=1;; *) tarball=;; esac
+    # A runner has handed back cleanly-terminated but truncated archives; list the archive
+    # first and re-download whenever it does not read back, which a truncation always makes
+    # it fail. --retry-all-errors extends curl's retries to those transfers.
+    fetched=
+    for attempt in 1 2 3; do
+        if curl -fsSL --retry 3 --retry-all-errors --max-time 600 -o "$archive" "$url"; then
+            if [ -n "$tarball" ] && tar -tzf "$archive" >/dev/null 2>&1; then fetched=1
+            elif [ -z "$tarball" ] && unzip -tq "$archive" >/dev/null 2>&1; then fetched=1
+            fi
+            if [ -n "$fetched" ]; then break; fi
+            echo "  $name archive unreadable (attempt $attempt, $(wc -c <"$archive") bytes)"
+        else
+            echo "  $name download attempt $attempt failed"
+        fi
+    done
+    if [ -z "$fetched" ]; then
+        rm -f "$archive"
+        echo "downloading $name from $url failed" >&2
+        exit 1
+    fi
+    if [ -n "$tarball" ]; then tar -xzf "$archive" -C "$root"; else unzip -q "$archive" -d "$root"; fi
     rm -f "$archive"
     eval "$validate"
     printf '%s' "$pin" > "$marker"
@@ -37,7 +57,9 @@ check() {
     fi
 }
 
-fetch boost 1.91.0 "https://archives.boost.io/release/1.91.0/source/boost_1_91_0.zip" \
+# boost archives keep one nested version directory. tar.gz over the equally offered .zip:
+# smaller, and the stream's gzip CRC makes a damaged transfer fail the listing check.
+fetch boost 1.91.0 "https://archives.boost.io/release/1.91.0/source/boost_1_91_0.tar.gz" \
     'check "$root/boost_1_91_0/boost/version.hpp"'
 fetch glm 1.0.3 "https://github.com/g-truc/glm/archive/refs/tags/1.0.3.zip" \
     'check "$root/glm-1.0.3/glm/glm.hpp"'
