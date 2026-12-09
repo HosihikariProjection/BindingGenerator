@@ -231,15 +231,17 @@ jobs:
         working-directory: Binding.Generator
         run: diff -ru ../Binding.Endstone/src/Hosihikari.Binding.Endstone.Interop/Generated artifacts/emitted-linux/interop/endstone
 
-      # The carrier headers are written for clang; its own Linux build requires it too.
+      # The carrier headers are written for clang with libc++ (the carrier's own Linux
+      # build requires exactly that toolchain); libstdc++ is missing pieces they rely on.
       - name: clang
-        run: sudo apt-get update && sudo apt-get install -y clang
+        run: sudo apt-get update && sudo apt-get install -y clang libc++-dev libc++abi-dev
 
       - name: Compile Linux BindingShim
         working-directory: Binding.Generator
         run: |
-          # clang++: the carrier headers are written for clang (its own Linux build requires it).
-          clang++ -std=c++20 -shared -fPIC -O2 -pthread \
+          # clang++ with libc++: the carrier headers are written for that pair and the
+          # carrier's own Linux build requires it.
+          clang++ -std=c++20 -stdlib=libc++ -shared -fPIC -O2 -pthread \
             -include ../Binding.Endstone/native/BindingShim/linux-compat.h \
             -I ../endstone/include \
             -I ../endstone/include/endstone \
