@@ -335,9 +335,13 @@ internal static partial class ShimEmitter
             source.Add("#include \"endstone/detail.h\"");
             // The command map is only reachable through the core server's private field. The
             // accessor below reads it; the macro turns private members public and collides with
-            // one header that forward-declares a nested class before any access specifier, so
-            // that header is parsed first and skipped by its include guard.
+            // headers that declare nested classes before any access specifier (the implicit
+            // private of a class) and redefine them later under the macro. Those are parsed
+            // first, under normal access, and skipped by their include guards: the bedrock
+            // associative_adapter and the standard <ranges> (lazy_split_view does exactly this
+            // in libc++).
             source.Add("#include \"bedrock/platform/brstd/associative_adapter.h\"");
+            source.Add("#include <ranges>");
             source.Add("#define private public");
             source.Add("#include \"endstone/core/server.h\"");
             source.Add("#undef private");
