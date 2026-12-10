@@ -5,6 +5,7 @@ param(
     [string]$OutputDll,
     [string]$LlvmRoot = "$env:LOCALAPPDATA\Temp\hosihikari-llvm\clang+llvm-23.1.0-x86_64-pc-windows-msvc",
     [string]$EndstoneRoot = "",
+    [string]$EndstoneDepsRoot = "",
     [string[]]$AdditionalIncludePath = @()
 )
 if ([string]::IsNullOrWhiteSpace($EndstoneRoot)) {
@@ -17,9 +18,34 @@ $GeneratorRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $ShimDirectory = (Resolve-Path $ShimDirectory).Path
 $OutputDll = [System.IO.Path]::GetFullPath($OutputDll)
 $EndstoneRoot = (Resolve-Path $EndstoneRoot).Path
+if ([string]::IsNullOrWhiteSpace($EndstoneDepsRoot)) {
+    $EndstoneDepsRoot = Join-Path $GeneratorRoot "artifacts\endstone-deps"
+}
+$EndstoneDepsRoot = (Resolve-Path $EndstoneDepsRoot).Path
 $IncludeRoot = Join-Path $EndstoneRoot "include"
 $GeneratedRoot = Join-Path $GeneratorRoot "artifacts\endstone-generated\include"
 New-Item -ItemType Directory -Force -Path (Split-Path $OutputDll -Parent) | Out-Null
+
+# The generated unit includes endstone/core/server.h for the command-map field; that pulls
+# the core tree and a set of header-only dependencies the public API never names.
+$Deps = [ordered]@{
+    boost           = "boost\boost_1_91_0"
+    glm             = "glm\glm-1.0.3"
+    gsl             = "gsl\GSL-4.2.2\include"
+    entt            = "entt\entt-3.16.0\src"
+    cpptrace        = "cpptrace\cpptrace-1.0.4\include"
+    concurrentqueue = "concurrentqueue\concurrentqueue-1.0.4"
+    raknet          = "raknet\RakNet-1a169895a900c9fc4841c556e16514182b75faf8\Source"
+}
+$DepsDelete = "run frontend/fetch-endstone-deps.ps1 first"
+foreach ($entry in $Deps.GetEnumerator()) {
+    if (-not (Test-Path (Join-Path $EndstoneDepsRoot $entry.Value))) {
+        throw "$DepsDelete; missing $($entry.Key) under $EndstoneDepsRoot"
+    }
+}
+if (-not (Test-Path (Join-Path $EndstoneRoot "src\endstone\core\server.h"))) {
+    throw "$EndstoneRoot carries no Endstone core sources (src/endstone/core/server.h)."
+}
 
 $Source = Join-Path $ShimDirectory "binding_table.cpp"
 if (-not (Test-Path $Source)) {
@@ -46,8 +72,11 @@ $Args = @(
     "/EHsc",
     "/DNOMINMAX",
     "/DWIN32_LEAN_AND_MEAN",
+    "/DENTT_SPARSE_PAGE=2048",
+    "/DENTT_NO_MIXIN",
     "/I", $IncludeRoot,
     "/I", (Join-Path $IncludeRoot "endstone"),
+    "/I", (Join-Path $EndstoneRoot "src"),
     "/I", $GeneratedRoot,
     "/I", (Split-Path (Split-Path $ExpectedLite.FullName -Parent) -Parent),
     "/I", (Split-Path (Split-Path $Nlohmann.FullName -Parent) -Parent),
@@ -60,6 +89,10 @@ $Args = @(
     $Source,
     "/Fe:$OutputDll"
 )
+
+foreach ($entry in $Deps.GetEnumerator()) {
+    $Args += @("/I", (Join-Path $EndstoneDepsRoot $entry.Value))
+}
 
 foreach ($include in $AdditionalIncludePath) {
     $Args += @("/I", (Resolve-Path $include).Path)
