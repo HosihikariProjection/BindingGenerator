@@ -293,8 +293,35 @@ $Sdk = Get-ChildItem $SdkRoot | Sort-Object Name | Select-Object -Last 1
 $Includes = @("-I", $EnttRoot, "-I", $SourceRoot, "-I", (Join-Path $SourceRoot "mc"),
     "-I", $ServerSourceRoot)
 if ($ClientSourceRoot) { $Includes += @("-I", $ClientSourceRoot) }
-foreach ($package in Get-ChildItem "$env:LOCALAPPDATA\.xmake\packages" -Recurse -Directory -Filter "include" -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -notmatch '\\e\\entt\\' } | Sort-Object FullName -Unique) {
+# The shared xmake store can carry several versions of one package when a sibling project
+# installs its own; a stray copy sorts into the path and can shadow the carrier's pin (fmt
+# 10 + 11 breaks outright). Resolve every package to the version the carrier's own
+# add_requires() names, falling back to the highest installed version only when the store
+# lacks the pin.
+$CarrierPins = @{}
+$CarrierLua = Join-Path $LeviLaminaRoot "xmake.lua"
+if (Test-Path $CarrierLua) {
+    Select-String -Path $CarrierLua -Pattern 'add_requires\("([^"\s]+)\s+([^"\s]+)"' | ForEach-Object {
+        $CarrierPins[$_.Matches[0].Groups[1].Value] = $_.Matches[0].Groups[2].Value
+    }
+}
+$PackageIncludes = @(foreach ($letter in Get-ChildItem "$env:LOCALAPPDATA\.xmake\packages" -Directory -ErrorAction SilentlyContinue) {
+    foreach ($package in Get-ChildItem $letter.FullName -Directory -ErrorAction SilentlyContinue) {
+        $pinned = $CarrierPins[$package.Name]
+        $versions = @(Get-ChildItem $package.FullName -Directory -ErrorAction SilentlyContinue)
+        $pick = if ($pinned) {
+            $versions | Where-Object { $_.Name -eq $pinned -or $_.Name -like "$pinned+*" } | Select-Object -First 1
+        }
+        if (-not $pick) {
+            $pick = $versions |
+                Sort-Object { ([regex]::Matches($_.Name, '\d+') | ForEach-Object { ([int]$_.Value).ToString('D6') }) -join '.' } |
+                Select-Object -Last 1
+        }
+        if (-not $pick) { continue }
+        Get-ChildItem $pick.FullName -Recurse -Directory -Filter "include" -ErrorAction SilentlyContinue
+    }
+})
+foreach ($package in $PackageIncludes | Where-Object { $_.FullName -notmatch '\\e\\entt\\' } | Sort-Object FullName -Unique) {
     $Includes += @("-I", $package.FullName)
 }
 foreach ($include in $AdditionalIncludePath) {
@@ -302,7 +329,7 @@ foreach ($include in $AdditionalIncludePath) {
 }
 # The carrier header includes a few packages by bare file name, so their own directory has
 # to be on the search path rather than only the package's include root.
-foreach ($package in Get-ChildItem "$env:LOCALAPPDATA\.xmake\packages" -Recurse -Directory -Filter "include" -ErrorAction SilentlyContinue) {
+foreach ($package in $PackageIncludes) {
     foreach ($nested in @("concurrentqueue", "stb", "magic_enum")) {
         $candidate = Join-Path $package.FullName $nested
         if (Test-Path $candidate) { $Includes += @("-I", $candidate) }
