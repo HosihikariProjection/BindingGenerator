@@ -344,6 +344,10 @@ internal static partial class ShimEmitter
             source.Add("#include <ranges>");
             source.Add("#define private public");
             source.Add("#include \"endstone/core/server.h\"");
+            // The CommandSender-to-Actor caster unwraps an `execute as` origin and names
+            // the actor component the level's getActors() populates.
+            source.Add("#include \"endstone/core/command/command_origin_wrapper.h\"");
+            source.Add("#include \"endstone/core/actor/actor.h\"");
             source.Add("#undef private");
         }
         else
@@ -2273,6 +2277,41 @@ internal static partial class ShimEmitter
                 if (function.CastKind != AbiCastKind.Downcast)
                 {
                     yield return $"    return const_cast<{function.TargetCppName}*>(static_cast<{function.TargetCppName} const*>(static_cast<{function.ClassCppName} const*>({SelfParameter})));";
+                    break;
+                }
+
+                // Endstone wraps two kinds of sender that a dynamic_cast cannot see
+                // through: the public CommandSenderWrapper delegates asActor() to the
+                // sender it holds, and `execute as` arrives as a core CommandOriginWrapper
+                // whose asActor() is the ServerCommandSender default and answers null.
+                // Ask the virtual first, then unwrap the origin's entity. The endstone
+                // actor wrapper is not exported by the runtime, so instead of calling
+                // getEndstoneActorPtr0 the level's own getActors() is asked to populate
+                // the entity's actor component, which is the shared instance.
+                if (
+                    string.Equals(function.Surface, "endstone", StringComparison.Ordinal)
+                    && string.Equals(
+                        function.ClassCppName,
+                        "endstone::CommandSender",
+                        StringComparison.Ordinal
+                    )
+                    && string.Equals(
+                        function.TargetCppName,
+                        "endstone::Actor",
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    yield return "    auto const* hs_sender = static_cast<endstone::CommandSender const*>(hs_self);";
+                    yield return "    if (auto* hs_actor = hs_sender->asActor()) { return hs_actor; }";
+                    yield return "    if (auto const* hs_wrapper = dynamic_cast<endstone::core::CommandOriginWrapper const*>(hs_sender)) {";
+                    yield return "        if (auto* hs_entity = hs_wrapper->origin_.getEntity()) {";
+                    yield return "            auto& hs_component = hs_entity->entity_context_.getOrAddComponent<endstone::core::EndstoneActorComponent>();";
+                    yield return "            if (!hs_component.actor) { if (auto* hs_level = ::endstone::detail::getServer().getLevel()) { (void)hs_level->getActors(); } }";
+                    yield return "            return hs_component.actor.get();";
+                    yield return "        }";
+                    yield return "    }";
+                    yield return "    return nullptr;";
                     break;
                 }
 
