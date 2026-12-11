@@ -332,6 +332,12 @@ internal sealed class AbiFunction
         ReturnKind == AbiKind.Opaque && ReturnWrapperType is not null && !ReturnOwned;
     public bool ReturnUniquePtr { get; init; }
     public bool ReturnOptional { get; init; }
+    /// <summary>
+    /// The optional is returned through a top-level pointer (<c>std::optional&lt;T&gt; *</c>)
+    /// rather than as a value or reference; the emitter has to guard the pointer and
+    /// dereference it before the optional itself.
+    /// </summary>
+    public bool ReturnOptionalPointer { get; init; }
     public bool ReturnArray { get; init; }
     public bool ReturnSpan { get; init; }
     public AbiKind ArrayElementKind { get; init; }
@@ -3064,6 +3070,9 @@ internal sealed class AbiPlan
                             ReturnOwned = returnOwned,
                             ReturnUniquePtr = returnUniquePtr,
                             ReturnOptional = returnOptional,
+                            ReturnOptionalPointer =
+                                returnOptional
+                                && HasTopLevelPointer(candidate.Function.Signature!.ReturnType),
                             ReturnArray = returnArray,
                             ReturnSpan = returnSpan,
                             ArrayElementKind = arrayElementKind,
@@ -3415,6 +3424,14 @@ internal sealed class AbiPlan
 
         return text;
     }
+
+    /// <summary>
+    /// True when the top-level type is a pointer (as opposed to a value or reference).
+    /// <see cref="NormalizeTypeName"/> strips both <c>*</c> and <c>&amp;</c>, so optional
+    /// parsing alone cannot tell <c>std::optional&lt;T&gt; *</c> from <c>std::optional&lt;T&gt; &amp;</c>.
+    /// </summary>
+    private static bool HasTopLevelPointer(string canonical) =>
+        StripTopLevelQualifiers(canonical).TrimEnd().EndsWith("*", StringComparison.Ordinal);
 
     /// <summary>The symbol demangler writes a space after template commas; the IR ids do not.</summary>
     internal static string CompactTemplateName(string name) =>
@@ -5019,6 +5036,7 @@ internal sealed class AbiPlan
         var returnOwned = false;
         var returnUniquePtr = false;
         var returnOptional = false;
+        var returnOptionalPointer = HasTopLevelPointer(method.Signature.ReturnType);
         var returnArray = false;
         var returnSpan = false;
         var arrayElementKind = AbiKind.Void;
@@ -5258,6 +5276,7 @@ internal sealed class AbiPlan
             ReturnOwned = returnOwned,
             ReturnUniquePtr = returnUniquePtr,
             ReturnOptional = returnOptional,
+            ReturnOptionalPointer = returnOptional && returnOptionalPointer,
             ReturnArray = returnArray,
             ReturnSpan = returnSpan,
             ArrayElementKind = arrayElementKind,
