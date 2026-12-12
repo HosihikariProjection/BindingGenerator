@@ -1678,6 +1678,19 @@ internal static partial class ShimEmitter
             }
         }
 
+        if (function.ReturnOptionalPointer)
+        {
+            // The call yields std::optional<T>*; a null pointer is as absent as an empty
+            // optional, and the branches below expect to see the optional itself.
+            yield return $"    auto hs_optionalPtr = {call};";
+            yield return "    if (!hs_optionalPtr)";
+            yield return "    {";
+            yield return "        *hs_hasValue = false;";
+            yield return $"        {DefaultReturn(function.ReturnKind)}";
+            yield return "    }";
+            call = "(*hs_optionalPtr)";
+        }
+
         if (function.ReturnKind == AbiKind.Void)
         {
             if (!expectedVoid)
@@ -6628,15 +6641,35 @@ internal static partial class ShimEmitter
             }
             else if (optionalReturnType is not null)
             {
+                if (function.ReturnOptionalPointer)
+                {
+                    // A null pointer counts as absent, and the callee returns the optional
+                    // through the pointer instead of writing it to the sret buffer.
+                    yield return $"    auto const* hs_optionalPtr = {call};";
+                    yield return "    if (!hs_optionalPtr) { *hs_hasValue = false; return nullptr; }";
+                }
+
                 if (manualOptionalSret)
                 {
-                    yield return $"    {call};";
+                    if (function.ReturnOptionalPointer)
+                    {
+                        // Materialise the pointed-to optional in the buffer so the shared
+                        // extraction below reads it exactly as if the callee had written it.
+                        yield return "    new (static_cast<void*>(hs_typedStorage)) std::remove_reference_t<decltype(*hs_optionalPtr)>(*hs_optionalPtr);";
+                    }
+                    else
+                    {
+                        yield return $"    {call};";
+                    }
+
                     yield return "    auto& hs_result = *reinterpret_cast<HsTypedResult*>(hs_typedStorage);";
                     yield return "    hs_typed_scope<HsTypedResult> hs_resultScope{hs_typedStorage};";
                 }
                 else
                 {
-                    yield return $"    auto hs_result = {call};";
+                    yield return function.ReturnOptionalPointer
+                        ? "    auto hs_result = (*hs_optionalPtr);"
+                        : $"    auto hs_result = {call};";
                 }
 
                 yield return "    *hs_hasValue = hs_result.has_value();";
