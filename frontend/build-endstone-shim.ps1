@@ -6,7 +6,8 @@ param(
     [string]$LlvmRoot = "$env:LOCALAPPDATA\Temp\hosihikari-llvm\clang+llvm-23.1.0-x86_64-pc-windows-msvc",
     [string]$EndstoneRoot = "",
     [string]$EndstoneDepsRoot = "",
-    [string[]]$AdditionalIncludePath = @()
+    [string[]]$AdditionalIncludePath = @(),
+    [string[]]$AdditionalSource = @()
 )
 if ([string]::IsNullOrWhiteSpace($EndstoneRoot)) {
     $EndstoneRoot = Join-Path $PSScriptRoot "..\..\Third\Endstone"
@@ -72,6 +73,7 @@ $Args = @(
     "/EHsc",
     "/DNOMINMAX",
     "/DWIN32_LEAN_AND_MEAN",
+    "/D_AMD64_",
     "/DENTT_SPARSE_PAGE=2048",
     "/DENTT_NO_MIXIN",
     "/I", $IncludeRoot,
@@ -86,9 +88,19 @@ $Args = @(
     "/imsvc", (Join-Path $SdkRoot "$($Sdk.Name)\um"),
     "/MD",
     "/LD",
-    $Source,
-    "/Fe:$OutputDll"
+    $Source
 )
+
+# Hand-written units compiled beside the generated table (for example a detour bridge).
+foreach ($extra in $AdditionalSource) {
+    if ([string]::IsNullOrWhiteSpace($extra)) { continue }
+    $resolvedExtra = (Resolve-Path $extra -ErrorAction Stop).Path
+    if (-not (Test-Path $resolvedExtra -PathType Leaf)) {
+        throw "Additional source was not found: $extra"
+    }
+    $Args += $resolvedExtra
+}
+$Args += "/Fe:$OutputDll"
 
 foreach ($entry in $Deps.GetEnumerator()) {
     $Args += @("/I", (Join-Path $EndstoneDepsRoot $entry.Value))
