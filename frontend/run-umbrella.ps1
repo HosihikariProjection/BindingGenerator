@@ -14,7 +14,11 @@ param(
     # Subtrees a whole-directory $ExtraFilter pulls in but the surface cannot compile:
     # client-only and editor-only headers are never instantiable against the server
     # headers, so they are dropped from both the umbrella and the filters.
-    [string[]]$ExcludeFilter = @()
+    [string[]]$ExcludeFilter = @(),
+    # Emit fields nested in anonymous unions/structs with absolute bit offsets (the scalar
+    # components of ll::math::intN3/floatN3 live in anonymous unions, so BlockPos/Vec3 only
+    # expose x/y/z when this is on). Off by default; existing IRs stay unchanged.
+    [switch]$FlattenAnonymousFields
 )
 if ([string]::IsNullOrWhiteSpace($LeviLaminaRoot)) {
     $LeviLaminaRoot = Join-Path $PSScriptRoot "..\..\Third\LeviLamina"
@@ -183,6 +187,10 @@ foreach ($item in $ExtraFilter) {
 
 $Exe = Join-Path $GeneratorRoot "build\frontend\Release\hosihikari-ir-frontend.exe"
 $env:PATH = "$(Join-Path $LlvmRoot 'bin');$env:PATH"
+$FlattenArgs = @()
+if ($FlattenAnonymousFields) {
+    $FlattenArgs += "--flatten-anonymous-fields"
+}
 
 Push-Location $LeviLaminaRoot
 try {
@@ -194,6 +202,7 @@ try {
         --configuration win-x64-server `
         --module $Module `
         --source $Umbrella `
+        @FlattenArgs `
         -- @CompilerArgs
 
     if ($LASTEXITCODE -ne 0) {

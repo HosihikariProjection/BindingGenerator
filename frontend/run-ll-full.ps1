@@ -4,7 +4,8 @@ param(
     [string]$Output = "artifacts/llapi-full-ir",
     [string[]]$ExtraFilter = @(),
     [string[]]$PrependHeader = @(),
-    [string[]]$ExcludeFilter = @()
+    [string[]]$ExcludeFilter = @(),
+    [switch]$FlattenAnonymousFields
 )
 if ([string]::IsNullOrWhiteSpace($LeviLaminaRoot)) {
     $LeviLaminaRoot = Join-Path $PSScriptRoot "..\..\Third\LeviLamina"
@@ -27,4 +28,5 @@ $Output = if ([System.IO.Path]::IsPathRooted($Output)) { $Output } else { Join-P
     -Output $Output `
     -ExtraFilter $ExtraFilter `
     -PrependHeader $PrependHeader `
-    -ExcludeFilter $ExcludeFilter
+    -ExcludeFilter $ExcludeFilter `
+    -FlattenAnonymousFields:$FlattenAnonymousFields

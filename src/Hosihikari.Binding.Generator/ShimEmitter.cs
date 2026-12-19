@@ -16,7 +16,10 @@ internal static partial class ShimEmitter
     /// <c>ll::TypedStorage</c> and <c>unique_ptr</c> destroy their payload, which needs a
     /// complete type; the storage supplies size and alignment, so empty definitions are
     /// enough. A symbol-dispatch surface parses the client tree, where the real definitions
-    /// exist, and these would be redefinitions.
+    /// exist, and these would be redefinitions. The link-carrier include set can also pull
+    /// the real server-side <c>IClientBlockData.h</c> in (Block's `mClientData` field once
+    /// the block headers are in the surface), so the stub is only emitted when no included
+    /// header defines it.
     /// </summary>
     private static void AddIncompleteCarrierTypes(List<string> source, string surface)
     {
@@ -30,7 +33,35 @@ internal static partial class ShimEmitter
         source.Add("template <typename T0, typename T1, typename T2, typename T3, typename T4>");
         source.Add("class SlicedLoader {};");
         source.Add("}");
-        source.Add("class IClientBlockData {};");
+        if (
+            !source.Any(line =>
+                line.StartsWith("#include", StringComparison.Ordinal)
+                && line.Contains("IClientBlockData.h", StringComparison.OrdinalIgnoreCase)
+            )
+        )
+        {
+            source.Add("class IClientBlockData {};");
+        }
+        // The BDS classes carry no usable RTTI, so a levilamina downcast to a class that has
+        // the carrier's component-validated tryGetFromEntity (the actor chain) goes through
+        // it; classes without it (ItemStack/ItemInstance over ItemStackBase, for instance)
+        // have no runtime check available and fall back to a plain static_cast.
+        source.Add("template <typename Target, typename Source>");
+        source.Add("Target* hs_levilamina_cast(Source* source)");
+        source.Add("{");
+        source.Add(
+            "    if constexpr (requires { Target::tryGetFromEntity(source->getEntityContext(), false); })"
+        );
+        source.Add("    {");
+        source.Add(
+            "        return static_cast<Target*>(Target::tryGetFromEntity(source->getEntityContext(), false));"
+        );
+        source.Add("    }");
+        source.Add("    else");
+        source.Add("    {");
+        source.Add("        return static_cast<Target*>(source);");
+        source.Add("    }");
+        source.Add("}");
     }
 
     public static void Emit(
@@ -2341,9 +2372,10 @@ internal static partial class ShimEmitter
                 // vtables carry no usable RTTI (verified on a live player, 2026-12-03),
                 // while ll's own classes have it. BDS owners downcast through the
                 // carrier's component-validated tryGetFromEntity instead; a target
-                // without it fails to compile rather than silently answering null.
+                // without it (or a source without getEntityContext) has no runtime check
+                // available and the helper falls back to static_cast.
                 // Endstone and Bedrock keep dynamic_cast: their classes do carry RTTI.
-                yield return $"    return static_cast<{function.TargetCppName}*>({function.TargetCppName}::tryGetFromEntity(static_cast<{function.ClassCppName}*>({SelfParameter})->getEntityContext(), false));";
+                yield return $"    return hs_levilamina_cast<{function.TargetCppName}, {function.ClassCppName}>(static_cast<{function.ClassCppName}*>({SelfParameter}));";
                 break;
 
             case AbiFunctionKind.EventId:

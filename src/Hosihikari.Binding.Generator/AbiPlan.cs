@@ -1783,6 +1783,7 @@ internal sealed class AbiPlan
                         destroyableDeclarationIds,
                         enumUnderlyingByName,
                         allowOwnedByValue,
+                        linkCarrier,
                         variants,
                         out var getter,
                         out var setter,
@@ -1801,7 +1802,7 @@ internal sealed class AbiPlan
                 }
             }
 
-            if (symbolDispatch)
+            if (symbolDispatch || linkCarrier)
             {
                 var inheritedFields = new Dictionary<string, (MemberRecord Field, long BitOffset)>(
                     StringComparer.Ordinal
@@ -1822,6 +1823,20 @@ internal sealed class AbiPlan
                     )
                 )
                 {
+                    // A link-carrier class keeps its own member names on the managed wrapper; an
+                    // inherited field shadowed by an own member would emit a duplicate property
+                    // (Player::mUIAnimationComponent shadows the base field).
+                    if (
+                        !symbolDispatch
+                        && declarationMembers.Any(member =>
+                            member.Access == "public"
+                            && string.Equals(member.Name, baseField.Name, StringComparison.Ordinal)
+                        )
+                    )
+                    {
+                        continue;
+                    }
+
                     var syntheticId = baseField.Id + "::inherited::" + declaration.Id;
                     if (
                         !TryPlanSymbolField(
@@ -7651,6 +7666,7 @@ internal sealed class AbiPlan
         IReadOnlySet<string> destroyableDeclarationIds,
         IReadOnlyDictionary<string, string> enumUnderlyingByName,
         bool linkCarrier,
+        bool linkCarrierMode,
         VariantRegistry variants,
         out AbiFunction getter,
         out AbiFunction? setter,
@@ -7673,6 +7689,10 @@ internal sealed class AbiPlan
         var kind = AbiKind.Void;
         var bitsetBits = 0;
         var addressOnly = IsUnnameableType(text);
+        var nativeReturnText = text;
+        var fieldWrapperType = (string?)null;
+        var accessorCall = false;
+        var uniquePtrField = false;
         if (addressOnly)
         {
             // An unnamed enum or anonymous union has no spelling the shim could cast to, so
@@ -7703,13 +7723,29 @@ internal sealed class AbiPlan
             && !TryMapFundamental(text, out kind)
         )
         {
+            string? pointee = null;
             if (
+                linkCarrierMode
+                && TryParseUniquePtr(text, out var uniquePointee)
+                && declarationsByQualifiedName.TryGetValue(uniquePointee, out var uniqueDeclaration)
+                && declarationNames.TryGetValue(uniqueDeclaration.Id, out var uniqueName)
+            )
+            {
+                // A unique_ptr<T> field is exposed as a borrowed T*: the shim reads get()
+                // and the managed getter wraps the pointer as a borrowed T.
+                kind = AbiKind.Opaque;
+                uniquePtrField = true;
+                accessorCall = true;
+                nativeReturnText = uniquePointee + "*";
+                fieldWrapperType = "global::" + uniqueName.NamespaceName + "." + uniqueName.ClassName;
+            }
+            else if (
                 !TryMapOpaque(
                     text,
                     declarationsByQualifiedName,
                     declarationNames,
-                    out var pointee,
-                    out var wrapperType
+                    out pointee,
+                    out _
                 )
             )
             {
@@ -7720,11 +7756,6 @@ internal sealed class AbiPlan
                 }
 
                 pointee = StripTopLevelQualifiers(text);
-                wrapperType = LookupWrapperType(
-                    text,
-                    declarationsByQualifiedName,
-                    declarationNames
-                );
                 // The value type cannot be projected, so the getter exposes the storage
                 // address and a setter would have to guess the write spelling.
                 addressOnly = true;
@@ -7732,7 +7763,6 @@ internal sealed class AbiPlan
 
             kind = AbiKind.Opaque;
             _ = pointee;
-            _ = wrapperType;
         }
 
         var name = string.IsNullOrWhiteSpace(field.Name) ? "value" : field.Name;
@@ -7745,10 +7775,13 @@ internal sealed class AbiPlan
             MemberId = field.Id,
             ClassCppName = declaration.QualifiedName,
             ClassName = declarationNames[declaration.Id],
-            NativeMemberName = field.Name,
+            NativeMemberName = accessorCall ? field.Name + ".get" : field.Name,
             CSharpMemberName = TypeNames.Sanitize(name),
             ReturnKind = kind,
-            NativeReturnType = text,
+            NativeReturnType = nativeReturnText,
+            ReturnWrapperType = fieldWrapperType,
+            ReturnNullable = uniquePtrField,
+            AccessorIsCall = accessorCall,
             Static = field.Static,
             FieldAddress = addressOnly,
             IsBitset = bitsetBits > 0,
@@ -7757,7 +7790,8 @@ internal sealed class AbiPlan
 
         if (
             addressOnly
-            || kind is AbiKind.StringView
+            || uniquePtrField
+            || (kind is AbiKind.StringView && !(linkCarrierMode && IsStringType(text)))
             || type.Const
             || IsConstType(text)
             || IsArrayType(text)
@@ -7765,14 +7799,16 @@ internal sealed class AbiPlan
             || IsReferenceType(text)
         )
         {
-            // A reference field cannot be assigned through the wrapper.
+            // A reference field cannot be assigned through the wrapper. A unique_ptr field
+            // would transfer ownership, and only link-carrier surfaces project string
+            // fields' setters (the managed side marshals the value through UTF-8 bytes).
             return true;
         }
 
         if (
             !TryMapParameter(
                 declaration.Surface,
-                name,
+                "value",
                 text,
                 declarationsByQualifiedName,
                 declarationNames,

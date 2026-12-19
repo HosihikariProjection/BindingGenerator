@@ -1394,7 +1394,7 @@ internal static class InteropEmitter
 
         var propertyType =
             hasGetter && getter!.ReturnWrapperType is not null
-                ? getter.ReturnWrapperType
+                ? getter.ReturnWrapperType + (getter.ReturnNullable ? "?" : "")
                 : AbiPlan.CSharpPropertyType((getter ?? setter!).ReturnKind);
         var propertyName = hasGetter && getter!.FieldAddress ? name + "_Address" : name;
         if (hasGetter && getter!.FieldAddress)
@@ -1440,15 +1440,42 @@ internal static class InteropEmitter
 
         if (hasSetter)
         {
-            var arguments = setter!.Static ? "value" : "(void*)__hosihikari_shim_handle, value";
-            if (setter.Parameters.Count > 0 && setter.Parameters[0].Kind == AbiKind.Opaque)
+            if (setter!.Parameters.Count > 0 && setter.Parameters[0].Kind == AbiKind.StringView)
             {
-                arguments = setter.Static
-                    ? "(void*)value"
-                    : "(void*)__hosihikari_shim_handle, (void*)value";
+                // A string field setter crosses as UTF-8 bytes, the same shape a string
+                // parameter takes on a method call.
+                lines.Add("        set");
+                lines.Add("        {");
+                EmitStringBuffers(lines, setter.Parameters, new[] { 0 }, "            ");
+                EmitStringFixes(
+                    lines,
+                    setter.Parameters,
+                    new[] { 0 },
+                    0,
+                    "            ",
+                    indent =>
+                    {
+                        var self = setter.Static ? "" : "(void*)__hosihikari_shim_handle, ";
+                        lines.Add(
+                            indent
+                                + $"NativeMethods.{TableFieldAccess(setter)}({self}__hs_stringData0, (nuint)__hs_stringByteCount0);"
+                        );
+                    }
+                );
+                lines.Add("        }");
             }
+            else
+            {
+                var arguments = setter!.Static ? "value" : "(void*)__hosihikari_shim_handle, value";
+                if (setter.Parameters.Count > 0 && setter.Parameters[0].Kind == AbiKind.Opaque)
+                {
+                    arguments = setter.Static
+                        ? "(void*)value"
+                        : "(void*)__hosihikari_shim_handle, (void*)value";
+                }
 
-            lines.Add($"        set => NativeMethods.{TableFieldAccess(setter)}({arguments});");
+                lines.Add($"        set => NativeMethods.{TableFieldAccess(setter)}({arguments});");
+            }
         }
 
         lines.Add("    }");
