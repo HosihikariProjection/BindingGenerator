@@ -5774,6 +5774,16 @@ internal sealed class AbiPlan
             return true;
         }
 
+        if (
+            !symbolDispatch
+            && TryParseOptionalReference(nativeType, out var optionalReferenceType)
+        )
+        {
+            // A std::optional<T> reference return is copied out through the optional result
+            // path; the callee keeps ownership of the referenced optional.
+            nativeType = optionalReferenceType;
+        }
+
         if (IsPointerOrReferenceType(nativeType))
         {
             kind = AbiKind.Opaque;
@@ -7064,6 +7074,28 @@ internal sealed class AbiPlan
 
         inner = StripTopLevelQualifiers(arguments[0].Trim());
         return inner.Length > 0;
+    }
+
+    private static bool TryParseOptionalReference(string canonical, out string optionalType)
+    {
+        optionalType = "";
+        var text = canonical.Trim();
+        if (
+            !text.EndsWith("&", StringComparison.Ordinal)
+            || text.EndsWith("&&", StringComparison.Ordinal)
+        )
+        {
+            return false;
+        }
+
+        var pointee = StripTopLevelQualifiers(text[..^1].TrimEnd());
+        if (!TryParseOptional(pointee, out _))
+        {
+            return false;
+        }
+
+        optionalType = pointee;
+        return true;
     }
 
     private static bool TryParseOptional(string canonical, out string inner)
