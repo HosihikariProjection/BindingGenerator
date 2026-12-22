@@ -140,7 +140,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: HosihikariProjection/EndstoneBinding
-          ref: 34aa903662ac426c2b4027caa8ba5590c86f2f6e
+          ref: 0544fb28e3b060d6e512bb03242a66323834608f
           path: Binding.Endstone
           fetch-depth: 1
 
