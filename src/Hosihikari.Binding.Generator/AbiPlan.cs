@@ -5784,6 +5784,32 @@ internal sealed class AbiPlan
             nativeType = optionalReferenceType;
         }
 
+        // A const std::vector<string/string_view>& return is copied out as an array view
+        // instead of being handed over as a borrowed opaque pointer; the callee keeps
+        // ownership of the referenced vector.
+        if (!IsPointerType(nativeType) && IsReferenceType(nativeType))
+        {
+            var isStringVector = TryParseVector(
+                nativeType,
+                out var stringVectorElement,
+                out _
+            );
+            if (
+                isStringVector
+                && (
+                    IsStringViewType(stringVectorElement)
+                    || IsStringType(stringVectorElement)
+                )
+            )
+            {
+                kind = AbiKind.ArrayView;
+                arrayElementKind = AbiKind.StringView;
+                arrayElementType = stringVectorElement;
+                array = true;
+                return true;
+            }
+        }
+
         if (IsPointerOrReferenceType(nativeType))
         {
             kind = AbiKind.Opaque;
